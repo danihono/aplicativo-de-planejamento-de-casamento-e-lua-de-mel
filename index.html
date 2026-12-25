@@ -90,6 +90,7 @@ fieldset{border:0;margin:0;padding:18px;border-radius:18px;background:var(--soft
 #toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:var(--btn);color:var(--btnt);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;z-index:99;width:max-content;max-width:92vw;font-weight:600;border:0;margin:0;inset-block-start:auto;right:auto}
 #toast:not(:popover-open){display:none}#toast button{text-decoration:underline}
 nav.bot{display:none}
+#local{background:var(--soft);padding-block:24px 110px}#local .w{display:grid;gap:12px}main:has(~#local:not([hidden])){padding-bottom:48px}
 @media(max-width:900px){nav.top a{padding:10px}}
 @media(max-width:760px){nav.top{display:none}header .w>button{margin-left:auto}
 nav.bot{position:fixed;inset:auto 0 0;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
@@ -101,6 +102,7 @@ nav.bot a{flex-direction:column;justify-content:center;gap:2px;font-size:13px;pa
 <header><div class="w"><strong id="nome">Nosso casamento</strong><nav class="top" id="n1" aria-label="Seções"></nav><button class="o" data-a="ajustes">Ajustes</button></div></header>
 <div id="aviso" role="status" hidden><div class="w"></div></div>
 <main id="view"><div class="w"><section><p class="mut">Abrindo o planejamento de vocês…</p></section></div></main>
+<footer id="local" hidden><div class="w"><p>Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixem uma cópia.</p><div class="chips"><button class="b" data-a="baixa">Baixar cópia</button><button class="o" data-a="escolhe">Abrir cópia</button><input type="file" id="arq" accept=".json,application/json" hidden></div></div></footer>
 <nav class="bot" id="n2" aria-label="Seções"></nav>
 <dialog id="dlg" aria-label="Editar"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -351,7 +353,9 @@ $('dlg').addEventListener('submit',async e=>{e.preventDefault();const d=dlg,o=le
  b.disabled=false;if(ok){fecha();toast('Salvo.')}});
 
 /* ---------- ações ---------- */
-const A={ajustes,fecha,novoF:e=>abreItem('fornecedores','',e.cat),novoL:e=>abreItem('lua','',e.cat),item:e=>abreItem(e.area,e.id),
+const A={escolhe:()=>$('arq').click(),
+ baixa(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([db.copia()],{type:'application/json'}));a.href=u;a.download=`casamento-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+ ajustes,fecha,novoF:e=>abreItem('fornecedores','',e.cat),novoL:e=>abreItem('lua','',e.cat),item:e=>abreItem(e.area,e.id),
  filtro:e=>{filtro=e.id;desenha()},del:e=>apaga(e.c,e.id),tarefa:e=>simples.tarefa(e.id),conv:e=>simples.conv(e.id),mom:e=>simples.mom(e.id),
  delDlg(){const d=dlg;fecha();apaga(d.t==='item'?d.area:d.t,d.id,'Apagado.')},
  pct:e=>{$('f-pct').value=e.id;pintaItem()},usa:e=>{$(e.p==='n'?'f-parcN':'f-parcM').value=e.id;pintaItem()},
@@ -365,6 +369,8 @@ document.addEventListener('change',e=>{const t=e.target,{c,id,f,din:dn,num}=t.da
  if(c==='lua'&&f==='nome'&&!v){desenha();toast('O item precisa de um nome.');t.value=D.lua.get(id)?.nome||'';return}
  if(c==='lua'&&f==='entrada'){const x=D.lua.get(id);if(x&&v>(x.valor||0)){v=x.valor||0;t.value=Rin(v);toast('A entrada não pode ser maior que o valor.')}}
  grava(c,id,{[k]:v})});
+$('arq').addEventListener('change',async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;const antes=db.copia();
+ try{db.abre(await a.text());toast('Cópia aberta. Ela substituiu o que estava aqui.',()=>db.abre(antes))}catch{toast('Esse arquivo não é uma cópia deste app.')}});
 document.addEventListener('submit',async e=>{const q=e.target.dataset.q;if(!q)return;e.preventDefault();const g=i=>$('q-'+i).value.trim();let ok,limpa;
  if(q==='reserva'){const v=Calc.real(g('rv'));if(!v){$('q-rv').focus();return toast('Coloque o valor.')}ok=await novo('reserva',{p:g('rp'),uso:g('ru')==='1',valor:v,t:g('rt'),data:hoje()});limpa=['rv','rt']}
  if(q==='convidados'){if(!g('gn'))return;ok=await novo('convidados',{nome:g('gn'),qtd:Math.max(1,Math.min(50,+g('gq')||1)),lado:g('gl'),st:'pend'});limpa=['gn']}
@@ -379,8 +385,10 @@ try{window.claude?.hot?.snapshot?.(foto)}catch{}
 
 /* ---------- conexão ---------- */
 async function liga(est){if(est?.v)volta=est;
- db=await(window.claude?.use?.('db')??null);
- if(!db){erroFatal='Não consegui abrir os dados. Entrem com a conta do Claude e recarreguem a página.';return desenha()}
+ const fora=!window.claude;
+ if(fora){await new Promise(ok=>{const s=document.createElement('script');s.src='local.js';s.onload=s.onerror=ok;document.head.append(s)});db=window.bancoLocal||null;$('local').hidden=!db}
+ else db=await(window.claude.use?.('db')??null);
+ if(!db){erroFatal=fora?'Este navegador não deixou guardar os dados. Saiam da janela anônima ou tentem outro navegador.':'Não consegui abrir os dados. Entrem com a conta do Claude e recarreguem a página.';return desenha()}
  const tm=setTimeout(()=>{lento=true;desenha()},10000);
  for(const c of COLS)db.collection(c).onSnapshot(s=>{D[c]=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)pronto[c]=true;
   if(COLS.every(k=>pronto[k])){clearTimeout(tm);lento=false}desenha()},()=>{clearTimeout(tm);erroFatal='A conexão com os dados caiu. Recarreguem a página antes de continuar: o que mudar agora não será salvo.';pronto[c]=false;desenha()})}

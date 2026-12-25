@@ -4,6 +4,13 @@ App para o casal planejar o casamento e a lua de mel: barras de 0 a 100% pago, p
 
 - `index.html`: o app inteiro (HTML, CSS e JavaScript, sem etapa de build).
 - `testes/calculos.js`: testa as contas. Rode com `node testes/calculos.js`.
+- `local.js`: guarda os dados no navegador quando o app abre fora do Claude.
+- `testes/pages.js`: testa a versão do GitHub Pages. Precisa do Playwright.
 - `testes/navegador.js`: usa o app num navegador com um banco simulado. Precisa do Playwright. Rode com `node testes/navegador.js`.
 
-O app roda como artifact do Claude e guarda os dados no banco do artifact (`db`). Aberto direto do arquivo, ele não salva nada. Os dados do casal não ficam neste repositório.
+## Onde os dados ficam
+
+- **GitHub Pages:** no navegador de cada aparelho (`local.js`). Não sincroniza entre aparelhos; para levar os dados, use "Baixar cópia" e "Abrir cópia" no rodapé.
+- **Artifact do Claude:** no banco do artifact (`db`), sincronizado entre quem tem acesso.
+
+Os dados do casal não ficam neste repositório.
