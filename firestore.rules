@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function logado() { return request.auth != null; }
+    function casal(c) { return /databases/$(db)/documents/casais/$(c); }
+    function membro(c) { return logado() && exists(/databases/$(db)/documents/casais/$(c)/membros/$(request.auth.uid)); }
+    function convite(k) { return /databases/$(db)/documents/convites/$(k); }
+
+    // Guarda só qual casamento a pessoa abriu por último. Não dá acesso a nada.
+    match /usuarios/{u} {
+      allow get, create, update, delete: if logado() && request.auth.uid == u;
+    }
+
+    match /casais/{c} {
+      allow get: if membro(c);
+      allow create: if logado() && request.resource.data.keys().hasOnly(['dono', 'criado'])
+                    && request.resource.data.dono == request.auth.uid;
+
+      match /membros/{u} {
+        allow read: if membro(c);
+        // Entra quem criou o casamento ou quem usa um convite válido, que é apagado na mesma gravação.
+        allow create: if logado() && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['nome', 'desde', 'convite'])
+          && request.resource.data.nome is string && request.resource.data.nome.size() <= 80
+          && ((!exists(casal(c)) && getAfter(casal(c)).data.dono == u)
+            || (request.resource.data.convite is string
+                && get(convite(request.resource.data.convite)).data.casal == c
+                && get(convite(request.resource.data.convite)).data.expira > request.time
+                && !existsAfter(convite(request.resource.data.convite))));
+        allow delete: if logado() && request.auth.uid == u;
+      }
+
+      match /{col}/{id} {
+        function vale() { return col in ['config', 'fornecedores', 'lua', 'pagamentos', 'reserva', 'tarefas', 'convidados', 'roteiro', 'cronograma']; }
+        allow read, delete: if vale() && membro(c);
+        allow create, update: if vale() && membro(c) && request.resource.data.size() <= 40;
+      }
+    }
+
+    match /convites/{k} {
+      allow get: if logado();
+      allow create: if membro(request.resource.data.casal) && k.size() >= 24
+                    && request.resource.data.keys().hasOnly(['casal', 'expira'])
+                    && request.resource.data.expira is timestamp
+                    && request.resource.data.expira <= request.time + duration.value(8, 'd');
+      allow delete: if logado() && (membro(resource.data.casal)
+                    || existsAfter(/databases/$(db)/documents/casais/$(resource.data.casal)/membros/$(request.auth.uid)));
+    }
+  }
+}

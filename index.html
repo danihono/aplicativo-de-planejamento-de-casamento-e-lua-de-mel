@@ -90,6 +90,8 @@ fieldset{border:0;margin:0;padding:18px;border-radius:18px;background:var(--soft
 #toast:not(:popover-open){display:none}#toast button{text-decoration:underline}
 nav.bot{display:none}
 #local{background:var(--soft);padding-block:24px 110px}#local .w{display:grid;gap:12px}main:has(~#local:not([hidden])){padding-bottom:48px}
+.fora>#lado,.fora>header,.fora>nav,.fora>#local{display:none!important}.fora{padding:0!important}.fora main{padding:0}
+.entrada{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;position:relative}.entrada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.entrada .c{position:relative;width:min(430px,100%);border:0;padding:30px}.entrada h1{font-size:36px}
 .mais>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.mais>summary::before{content:"+";font-size:22px;width:20px}.mais[open]>summary::before{content:"–"}
 @media(min-width:960px){body{padding-left:256px}header{display:none}#lado{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:256px;padding:28px 14px 18px;border-right:1px solid var(--line);overflow-y:auto;background:var(--bg)}#lado>button{margin-top:auto}main{padding-bottom:70px}#local{padding-bottom:28px!important}#toast{bottom:24px}}
 @media(max-width:959px){header .w>button{margin-left:auto}
@@ -102,7 +104,7 @@ nav.bot>*{display:flex;flex-direction:column;align-items:center;justify-content:
 <header><div class="w"><strong id="nome">Nosso casamento</strong><button class="o" data-a="ajustes">Ajustes</button></div></header>
 <div id="aviso" role="status" hidden><div class="w"></div></div>
 <main id="view"><div class="w"><section><p class="mut">Abrindo o planejamento de vocês…</p></section></div></main>
-<footer id="local" hidden><div class="w"><p>Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixem uma cópia.</p><div class="chips"><button class="b" data-a="baixa">Baixar cópia</button><button class="o" data-a="escolhe">Abrir cópia</button><input type="file" id="arq" accept=".json,application/json" hidden></div></div></footer>
+<footer id="local" hidden><div class="w"><p id="ltxt"></p><div class="chips" id="lbt"></div><input type="file" id="arq" accept=".json,application/json" hidden><input type="file" id="foto" accept="image/*" hidden></div></footer>
 <nav class="bot" id="n2" aria-label="Telas principais"></nav>
 <dialog id="dlg" aria-label="Editar"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -166,6 +168,7 @@ const R=c=>nf.format((+c||0)/100).replace(/,00$/,''),Rin=c=>c?((+c)/100).toLocal
 const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d||''),dt=d=>okD(d)?d.split('-').reverse().join('/'):'sem data',dc=d=>okD(d)?d.slice(8)+'/'+d.slice(5,7):'sem data';
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mm=m=>`${MES[+m.slice(5)-1]} ${m.slice(0,4)}`;
 const cfg=()=>D.config.get('geral')||{},nome=p=>cfg()[p==='n'?'noiva':'noivo']||(p==='n'?'Noiva':'Noivo');
+const minhaFoto=()=>{const f=D.config.get('foto')?.img;return/^data:image\/jpeg;base64,[\w+/=]+$/.test(f||'')?f:''};
 const quem=r=>r==='n'||r==='m'?nome(r):'Os dois';
 const lista=c=>[...D[c]].map(([id,d])=>({...d,id}));
 
@@ -213,7 +216,7 @@ const opt=(l,v)=>l.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option va
 const dot=p=>`<i class="dot ${p}"></i>`;
 const eff=(s,p)=>s[p].parte-s[p].falta;
 const barra=s=>`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Calc.pct(s.total,s.falta)}" aria-label="Pago">${['n','m'].map(p=>s.total&&eff(s,p)>0?`<i class="${p}" style="width:${eff(s,p)*100/s.total}%"></i>`:'').join('')}</div>`;
-const foto1=(f,alt,t,x)=>`<div class="foto" data-k="foto"><img src="fotos/${f}.jpg" alt="${alt}"><div class="w"><h1>${t}</h1><p>${x}</p></div></div>`;
+const foto1=(f,alt,t,x)=>`<div class="foto" data-k="foto"><img src="${f==='casamento'&&minhaFoto()||`fotos/${f}.jpg`}" alt="${f==='casamento'&&minhaFoto()?'Foto do casal':alt}"><div class="w"><h1>${t}</h1><p>${x}</p></div></div>`;
 const pct=v=>`<div class="pct num">${v}<span>%</span></div>`;
 const prog=(t,s,x,h='')=>{const v=Calc.pct(s.total,s.falta);return`<div class="c pr"><div class="tp"><div><h2>${t}</h2><p class="mut">${v===100?'Tudo pago':`${R(s.pago)} pagos de ${R(s.total)}`}</p></div>${pct(v)}</div>${barra(s)}<div class="leg num">${['n','m'].map(p=>`<span>${dot(p)}${E(nome(p))} pagou ${R(s[p].pago)}</span>`).join('')}</div>${x?`<p>${x}</p>`:''}${h}</div>`};
 const pag=(t,x='',b='')=>`<div class="pg"><h1>${t}</h1>${b}${x?`<p>${x}</p>`:''}</div>`;
@@ -230,7 +233,7 @@ inicio(){const c=cfg(),F=ativos('fornecedores'),L=ativos('lua'),sf=Calc.soma(F.m
  const fl=okD(c.luaIda)?Calc.dias(h,c.luaIda):null,frl=(c.luaDest?E(c.luaDest):'Destino a definir')+(fl===null?'':fl>0?`, embarque em ${fl} ${fl===1?'dia':'dias'}`:'')+'.';
  const ab=parcelas(['fornecedores','lua']).filter(x=>!x.pago),mes=h.slice(0,7);
  const prox=ab.filter(x=>x.data).sort((a,b)=>a.data<b.data?-1:1).slice(0,3),tar=lista('tarefas').filter(t=>!t.feito).sort((a,b)=>(prazo(a)||'9')<(prazo(b)||'9')?-1:(prazo(a)||'9')>(prazo(b)||'9')?1:(b.dias||0)-(a.dias||0)).slice(0,3);
- const passos=[[!okD(c.data),'Definir data, nomes e orçamento','ajustes'],[!c.limN&&!c.limM,'Dizer quanto cada um consegue pagar por mês','ajustes'],[!F.length,'Cadastrar o primeiro fornecedor','novoF'],[!L.length,'Adicionar o primeiro custo da lua de mel','novoL']].filter(x=>x[0]);
+ const passos=[[db?.nuvem&&db.membros?.length===1,'Convidar seu par para ver e editar junto','convida'],[!okD(c.data),'Definir data, nomes e orçamento','ajustes'],[!c.limN&&!c.limM,'Dizer quanto cada um consegue pagar por mês','ajustes'],[!F.length,'Cadastrar o primeiro fornecedor','novoF'],[!L.length,'Adicionar o primeiro custo da lua de mel','novoL']].filter(x=>x[0]);
  return foto1('casamento','Mesa de casamento ao ar livre, com flores brancas e rosadas',c.noiva&&c.noivo?`${E(c.noiva)} & ${E(c.noivo)}`:'Nosso casamento',fr)+`<div class="w">
  ${passos.length?`<section data-k="passos"><div class="c"><h2>Para começar</h2><ul class="li">${passos.map(p=>`<li data-k="${p[1]}"><span class="t">${p[1]}</span><button class="s" data-a="${p[2]}">Preencher</button></li>`).join('')}</ul></div></section>`:''}
  <section data-k="barras"><div class="g2">${prog('Casamento',sf,'')}${prog('Lua de mel',sl,frl)}</div></section>
@@ -287,6 +290,7 @@ const rota=()=>{const h=location.hash.slice(1);return h in TELAS?h:'inicio'};
 function desenha(){clearTimeout(agenda);agenda=setTimeout(()=>{
  const r=rota(),c=cfg();$('nome').textContent=$('nome2').textContent=c.noiva&&c.noivo?`${c.noiva} & ${c.noivo}`:'Nosso casamento';
  if($('n1').dataset.r!==r){$('n1').innerHTML=menu(r);$('n2').innerHTML=pe5(r);$('n1').dataset.r=r}
+ if(db&&!window.claude)rodape();
  const av=erroFatal||(lento?'Os dados estão demorando para chegar. O que aparece pode estar desatualizado.':'');$('aviso').hidden=!av;$('aviso').firstElementChild.textContent=av;
  const tudo=COLS.every(k=>pronto[k]);if(!tudo&&!COLS.some(k=>D[k].size)){if(erroFatal)$('view').innerHTML='';return}
  const t=document.createElement('main');t.id='view';t.innerHTML=V[r]();
@@ -294,6 +298,9 @@ function desenha(){clearTimeout(agenda);agenda=setTimeout(()=>{
  if(dlg?.t==='item'&&$('dlg').open)pintaItem();
  if(volta&&tudo){const v=volta;volta=null;restaura(v)}
 },0)}
+function rodape(){const n=db.nuvem,m=db.membros||[],b=(a,t,c='o')=>`<button class="${c}" data-a="${a}">${t}</button>`,h=(n&&m.length<2?b('convida','Convidar seu par','b'):'')+b('trocaFoto','Trocar foto do topo')+(minhaFoto()?b('tiraFoto','Voltar à foto original'):'')+b('baixa','Baixar cópia')+(n?(m.length>1?b('convida','Convidar mais alguém'):'')+b('sai','Sair da conta'):b('escolhe','Abrir cópia')+(window.firebaseConfig?b('entrar','Entrar para sincronizar','b'):''));
+ $('local').hidden=false;$('ltxt').textContent=n?`Conta: ${db.conta}. ${m.length?'Têm acesso: '+m.join(', ')+'.':''}${navigator.onLine?'':' Sem internet: as mudanças vão quando a conexão voltar.'}`:'Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixem uma cópia.';if($('lbt').dataset.h!==h){$('lbt').innerHTML=h;$('lbt').dataset.h=h}}
+for(const e of['online','offline'])addEventListener(e,()=>desenha());
 addEventListener('hashchange',()=>{if(dlg?.t==='menu')fecha();desenha()});
 $('dlg').addEventListener('click',e=>{if(dlg?.t==='menu'&&e.target.closest('a'))fecha()});
 
@@ -336,7 +343,7 @@ const simples={
 function fecha(){dlg=null;$('dlg').close()}
 $('dlg').addEventListener('close',()=>{dlg=null});
 $('dlg').addEventListener('input',e=>{if(dlg?.t==='item'&&e.target.name)pintaItem()});
-$('dlg').addEventListener('submit',async e=>{e.preventDefault();const d=dlg,o=le();if(!d)return;
+$('dlg').addEventListener('submit',async e=>{e.preventDefault();const d=dlg,o=le();if(!d||!['ajustes','item','tarefas','convidados','cronograma'].includes(d.t))return;
  for(const k of['nome','t'])if(k in o&&!o[k]&&$('f-'+k).required){$('f-'+k).focus();toast('Falta preencher o nome.');return}
  if(d.t==='item'&&!o.modo)o.modo='total';if(d.t==='item'&&o.tipo!=='movel')o.modo='total';
  if(d.t==='item'&&o.entrada>Calc.total(o,nConv())&&!(o.modo==='convidado'&&!nConv())){toast('A entrada não pode ser maior que o valor.');$('f-entrada').focus();return}
@@ -347,8 +354,14 @@ $('dlg').addEventListener('submit',async e=>{e.preventDefault();const d=dlg,o=le
  b.disabled=false;if(ok){fecha();toast('Salvo.')}});
 
 /* ---------- ações ---------- */
-const A={menu:()=>abre({t:'menu'},cab('Menu')+`<nav class="menu">${menu(rota())}<button type="button" data-a="ajustes">${ico('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')}Ajustes</button></nav>`),escolhe:()=>$('arq').click(),
- baixa(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([db.copia()],{type:'application/json'}));a.href=u;a.download=`casamento-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+const copia=()=>JSON.stringify({app:'nosso-casamento',dados:Object.fromEntries(COLS.flatMap(c=>[...D[c]].map(([id,d])=>[c+'/'+id,d])))});
+const A={trocaFoto:()=>$('foto').click(),tiraFoto(){const v=D.config.get('foto');grava('config','foto',null).then(ok=>ok&&toast('Foto original de volta.',()=>grava('config','foto',{...v},true)))},
+ entrar(){try{localStorage.removeItem('modo')}catch{}location.reload()},sai:()=>abre({t:'sai'},cab('Sair da conta?')+'<p>Os dados continuam salvos na conta. É só entrar de novo para ver.</p><div class="pe"><button type="button" class="b" data-a="saiMesmo">Sair</button></div>'),
+ saiMesmo(){db.sai().catch(()=>location.reload())},
+ async convida(){abre({t:'convite'},cab('Convidar')+'<p>Criando o link…</p>');try{const l=await db.convida();if(dlg?.t!=='convite')return;abre({t:'convite'},cab('Convidar')+`<p>Mande este link só para seu par. Ele vale 7 dias e serve para uma pessoa, que vai poder ver e editar tudo.</p><label>Link do convite<input id="f-link" readonly value="${E(l)}"></label><div class="pe"><button type="button" class="b" data-a="copiaLink">Copiar link</button><a class="o" style="display:flex;align-items:center;padding:8px 16px;border-radius:12px;color:inherit;font-weight:600;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Entra aqui para planejar nosso casamento comigo: '+l)}">Mandar no WhatsApp</a></div>`)}catch{fecha();toast('Não consegui criar o convite. Confira a internet.')}},
+ copiaLink(){$('f-link').select();navigator.clipboard?.writeText($('f-link').value).then(()=>toast('Link copiado.'),()=>toast('Selecionei o link. Copie por aí.'))},
+ menu:()=>abre({t:'menu'},cab('Menu')+`<nav class="menu">${menu(rota())}<button type="button" data-a="ajustes">${ico('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')}Ajustes</button></nav>`),escolhe:()=>$('arq').click(),
+ baixa(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([copia()],{type:'application/json'}));a.href=u;a.download=`casamento-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  ajustes,fecha,novoF:e=>abreItem('fornecedores','',e.cat),novoL:e=>abreItem('lua','',e.cat),item:e=>abreItem(e.area,e.id),
  filtro:e=>{filtro=e.id;desenha()},del:e=>apaga(e.c,e.id),tarefa:e=>simples.tarefa(e.id),conv:e=>simples.conv(e.id),mom:e=>simples.mom(e.id),
  delDlg(){const d=dlg;fecha();apaga(d.t==='item'?d.area:d.t,d.id,'Apagado.')},
@@ -363,7 +376,9 @@ document.addEventListener('change',e=>{const t=e.target,{c,id,f,din:dn,num}=t.da
  if(c==='lua'&&f==='nome'&&!v){desenha();toast('O item precisa de um nome.');t.value=D.lua.get(id)?.nome||'';return}
  if(c==='lua'&&f==='entrada'){const x=D.lua.get(id);if(x&&v>(x.valor||0)){v=x.valor||0;t.value=Rin(v);toast('A entrada não pode ser maior que o valor.')}}
  grava(c,id,{[k]:v})});
-$('arq').addEventListener('change',async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;const antes=db.copia();
+$('foto').addEventListener('change',async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;try{const b=await createImageBitmap(a),z=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*z);c.height=Math.round(b.height*z);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ let q=.82,u;do{u=c.toDataURL('image/jpeg',q);q-=.12}while(u.length>5e5&&q>.2);if(await grava('config','foto',{img:u},true)){toast('Foto trocada.');location.hash='inicio'}}catch{toast('Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.')}});
+$('arq').addEventListener('change',async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;const antes=copia();
  try{db.abre(await a.text());toast('Cópia aberta. Ela substituiu o que estava aqui.',()=>db.abre(antes))}catch{toast('Esse arquivo não é uma cópia deste app.')}});
 document.addEventListener('submit',async e=>{const q=e.target.dataset.q;if(!q)return;e.preventDefault();const g=i=>$('q-'+i).value.trim();let ok,limpa;
  if(q==='reserva'){const v=Calc.real(g('rv'));if(!v){$('q-rv').focus();return toast('Coloque o valor.')}ok=await novo('reserva',{p:g('rp'),uso:g('ru')==='1',valor:v,t:g('rt'),data:hoje()});limpa=['rv','rt']}
@@ -380,7 +395,11 @@ try{window.claude?.hot?.snapshot?.(foto)}catch{}
 /* ---------- conexão ---------- */
 async function liga(est){if(est?.v)volta=est;
  const fora=!window.claude;
- if(fora){await new Promise(ok=>{const s=document.createElement('script');s.src='local.js';s.onload=s.onerror=ok;document.head.append(s)});db=window.bancoLocal||null;$('local').hidden=!db}
+ if(fora){const poe=src=>new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=ok;document.head.append(s)});
+  await poe('local.js');await poe('firebase-config.js');db=window.bancoLocal||null;
+  if(window.firebaseConfig)try{const n=await import('./nuvem.js');db=await n.entra({view:$('view'),local:window.bancoLocal,falhou:t=>toast('Uma mudança não foi salva. '+t)})||db}
+   catch(e){console.error(e);db=null;erroFatal='Não consegui falar com o banco de dados. Confiram a internet e recarreguem a página.';return desenha()}
+  if(db?.nuvem)db.verMembros(desenha);if(location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{})}
  else db=await(window.claude.use?.('db')??null);
  if(!db){erroFatal=fora?'Este navegador não deixou guardar os dados. Saiam da janela anônima ou tentem outro navegador.':'Não consegui abrir os dados. Entrem com a conta do Claude e recarreguem a página.';return desenha()}
  const tm=setTimeout(()=>{lento=true;desenha()},10000);
