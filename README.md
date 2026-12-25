@@ -11,7 +11,18 @@ App para o casal planejar o casamento e a lua de mel: barras de 0 a 100% pago, p
 
 ## Onde os dados ficam
 
-- **GitHub Pages:** no navegador de cada aparelho (`local.js`). Não sincroniza entre aparelhos; para levar os dados, use "Baixar cópia" e "Abrir cópia" no rodapé.
-- **Artifact do Claude:** no banco do artifact (`db`), sincronizado entre quem tem acesso.
+- **GitHub Pages:** no navegador de cada aparelho (`local.js`) até ligar o Firebase. Com ele ligado, os dois celulares usam o mesmo **código do casamento** e veem os mesmos dados (`nuvem.js`), sem login.
+- **Artifact do Claude:** no banco do artifact (`db`).
 
 Os dados do casal não ficam neste repositório.
+
+## Ligar o Firebase
+
+1. Em <https://console.firebase.google.com>, crie um projeto. O plano grátis (Spark) basta e o Analytics não é necessário.
+2. Adicione um app Web (`</>`) e copie o objeto `firebaseConfig` para `firebase-config.js`.
+3. Em **Firestore Database**, crie o banco no modo de produção, em `southamerica-east1`.
+4. Na aba **Regras**, cole o conteúdo de `firestore.rules` e publique.
+
+O `firebaseConfig` é público por natureza. Quem protege os dados é o código: 20 letras e números aleatórios, que as regras não deixam listar. Quem tem o código vê e edita tudo.
+
+Teste: com o emulador do Firestore na porta 8080, `node testes/nuvem.js <pasta com firebase e @firebase/rules-unit-testing instalados>`.

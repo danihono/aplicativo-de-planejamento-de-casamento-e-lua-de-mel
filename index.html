@@ -90,8 +90,6 @@ fieldset{border:0;margin:0;padding:18px;border-radius:18px;background:var(--soft
 #toast:not(:popover-open){display:none}#toast button{text-decoration:underline}
 nav.bot{display:none}
 #local{background:var(--soft);padding-block:24px 110px}#local .w{display:grid;gap:12px}main:has(~#local:not([hidden])){padding-bottom:48px}
-.fora>#lado,.fora>header,.fora>nav,.fora>#local{display:none!important}.fora{padding:0!important}.fora main{padding:0}
-.entrada{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;position:relative}.entrada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.entrada .c{position:relative;width:min(430px,100%);border:0;padding:30px}.entrada h1{font-size:36px}
 .mais>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.mais>summary::before{content:"+";font-size:22px;width:20px}.mais[open]>summary::before{content:"–"}
 @media(min-width:960px){body{padding-left:256px}header{display:none}#lado{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:256px;padding:28px 14px 18px;border-right:1px solid var(--line);overflow-y:auto;background:var(--bg)}#lado>button{margin-top:auto}main{padding-bottom:70px}#local{padding-bottom:28px!important}#toast{bottom:24px}}
 @media(max-width:959px){header .w>button{margin-left:auto}
@@ -233,7 +231,7 @@ inicio(){const c=cfg(),F=ativos('fornecedores'),L=ativos('lua'),sf=Calc.soma(F.m
  const fl=okD(c.luaIda)?Calc.dias(h,c.luaIda):null,frl=(c.luaDest?E(c.luaDest):'Destino a definir')+(fl===null?'':fl>0?`, embarque em ${fl} ${fl===1?'dia':'dias'}`:'')+'.';
  const ab=parcelas(['fornecedores','lua']).filter(x=>!x.pago),mes=h.slice(0,7);
  const prox=ab.filter(x=>x.data).sort((a,b)=>a.data<b.data?-1:1).slice(0,3),tar=lista('tarefas').filter(t=>!t.feito).sort((a,b)=>(prazo(a)||'9')<(prazo(b)||'9')?-1:(prazo(a)||'9')>(prazo(b)||'9')?1:(b.dias||0)-(a.dias||0)).slice(0,3);
- const passos=[[db?.nuvem&&db.membros?.length===1,'Convidar seu par para ver e editar junto','convida'],[!okD(c.data),'Definir data, nomes e orçamento','ajustes'],[!c.limN&&!c.limM,'Dizer quanto cada um consegue pagar por mês','ajustes'],[!F.length,'Cadastrar o primeiro fornecedor','novoF'],[!L.length,'Adicionar o primeiro custo da lua de mel','novoL']].filter(x=>x[0]);
+ const passos=[[!window.claude&&window.firebaseConfig&&!db?.nuvem,'Sincronizar os dois celulares','sinc'],[!okD(c.data),'Definir data, nomes e orçamento','ajustes'],[!c.limN&&!c.limM,'Dizer quanto cada um consegue pagar por mês','ajustes'],[!F.length,'Cadastrar o primeiro fornecedor','novoF'],[!L.length,'Adicionar o primeiro custo da lua de mel','novoL']].filter(x=>x[0]);
  return foto1('casamento','Mesa de casamento ao ar livre, com flores brancas e rosadas',c.noiva&&c.noivo?`${E(c.noiva)} & ${E(c.noivo)}`:'Nosso casamento',fr)+`<div class="w">
  ${passos.length?`<section data-k="passos"><div class="c"><h2>Para começar</h2><ul class="li">${passos.map(p=>`<li data-k="${p[1]}"><span class="t">${p[1]}</span><button class="s" data-a="${p[2]}">Preencher</button></li>`).join('')}</ul></div></section>`:''}
  <section data-k="barras"><div class="g2">${prog('Casamento',sf,'')}${prog('Lua de mel',sl,frl)}</div></section>
@@ -296,10 +294,14 @@ function desenha(){clearTimeout(agenda);agenda=setTimeout(()=>{
  const t=document.createElement('main');t.id='view';t.innerHTML=V[r]();
  if(r!==rotaAtual){$('view').replaceChildren(...t.childNodes);if(rotaAtual)scrollTo(0,0);rotaAtual=r}else morfa($('view'),t);
  if(dlg?.t==='item'&&$('dlg').open)pintaItem();
+ if(tudo&&db?.nuvem&&!dlg)try{if(sessionStorage.getItem('mostra')){sessionStorage.removeItem('mostra');A.sinc()}}catch{}
  if(volta&&tudo){const v=volta;volta=null;restaura(v)}
 },0)}
-function rodape(){const n=db.nuvem,m=db.membros||[],b=(a,t,c='o')=>`<button class="${c}" data-a="${a}">${t}</button>`,h=(n&&m.length<2?b('convida','Convidar seu par','b'):'')+b('trocaFoto','Trocar foto do topo')+(minhaFoto()?b('tiraFoto','Voltar à foto original'):'')+b('baixa','Baixar cópia')+(n?(m.length>1?b('convida','Convidar mais alguém'):'')+b('sai','Sair da conta'):b('escolhe','Abrir cópia')+(window.firebaseConfig?b('entrar','Entrar para sincronizar','b'):''));
- $('local').hidden=false;$('ltxt').textContent=n?`Conta: ${db.conta}. ${m.length?'Têm acesso: '+m.join(', ')+'.':''}${navigator.onLine?'':' Sem internet: as mudanças vão quando a conexão voltar.'}`:'Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixem uma cópia.';if($('lbt').dataset.h!==h){$('lbt').innerHTML=h;$('lbt').dataset.h=h}}
+const limpaCod=t=>{const c=String(t||'').toUpperCase().replace(/^.*CODIGO-/,'').replace(/[^A-Z0-9]/g,'');return/^[2-9A-HJ-NP-Z]{20}$/.test(c)?c:''};
+const codigo=()=>{try{return limpaCod(localStorage.getItem('codigo'))}catch{return''}},bonito=c=>c.match(/.{4}/g).join('-');let codigoLink='';
+function rodape(){const n=db.nuvem,b=(a,t,c='o')=>`<button class="${c}" data-a="${a}">${t}</button>`,h=(n?b('sinc','Código do casamento','b'):window.firebaseConfig?b('sinc','Sincronizar os dois celulares','b'):'')+b('trocaFoto','Trocar foto do topo')+(minhaFoto()?b('tiraFoto','Voltar à foto original'):'')+b('baixa','Baixar cópia')+(n?b('desliga','Desconectar'):b('escolhe','Abrir cópia'));
+ $('local').hidden=false;$('ltxt').textContent=n?navigator.onLine?'Sincronizado com quem tem o código do casamento.':'Sem internet. As mudanças vão para o outro celular quando a conexão voltar.':window.firebaseConfig?'Por enquanto os dados ficam só neste navegador. Sincronizem para usar nos dois celulares.':'Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixem uma cópia.';if($('lbt').dataset.h!==h){$('lbt').innerHTML=h;$('lbt').dataset.h=h}
+ if(codigoLink&&window.firebaseConfig){const c=codigoLink;codigoLink='';if(c!==codigo())A.sinc();if($('f-cod'))$('f-cod').value=bonito(c)}}
 for(const e of['online','offline'])addEventListener(e,()=>desenha());
 addEventListener('hashchange',()=>{if(dlg?.t==='menu')fecha();desenha()});
 $('dlg').addEventListener('click',e=>{if(dlg?.t==='menu'&&e.target.closest('a'))fecha()});
@@ -354,12 +356,18 @@ $('dlg').addEventListener('submit',async e=>{e.preventDefault();const d=dlg,o=le
  b.disabled=false;if(ok){fecha();toast('Salvo.')}});
 
 /* ---------- ações ---------- */
+async function liga2(faz){const bs=[...$('dlg').querySelectorAll('button')];bs.forEach(b=>b.disabled=true);toast('Conectando…');
+ try{const c=await faz(await import('./nuvem.js'));localStorage.setItem('codigo',c);sessionStorage.setItem('mostra','1');location.reload()}
+ catch(e){bs.forEach(b=>b.disabled=false);toast(e?.texto||(e?.code==='permission-denied'?'O banco recusou. Confira se as regras foram publicadas no Firebase.':'Não consegui conectar. Confira a internet e tente de novo.'))}}
 const copia=()=>JSON.stringify({app:'nosso-casamento',dados:Object.fromEntries(COLS.flatMap(c=>[...D[c]].map(([id,d])=>[c+'/'+id,d])))});
 const A={trocaFoto:()=>$('foto').click(),tiraFoto(){const v=D.config.get('foto');grava('config','foto',null).then(ok=>ok&&toast('Foto original de volta.',()=>grava('config','foto',{...v},true)))},
- entrar(){try{localStorage.removeItem('modo')}catch{}location.reload()},sai:()=>abre({t:'sai'},cab('Sair da conta?')+'<p>Os dados continuam salvos na conta. É só entrar de novo para ver.</p><div class="pe"><button type="button" class="b" data-a="saiMesmo">Sair</button></div>'),
- saiMesmo(){db.sai().catch(()=>location.reload())},
- async convida(){abre({t:'convite'},cab('Convidar')+'<p>Criando o link…</p>');try{const l=await db.convida();if(dlg?.t!=='convite')return;abre({t:'convite'},cab('Convidar')+`<p>Mande este link só para seu par. Ele vale 7 dias e serve para uma pessoa, que vai poder ver e editar tudo.</p><label>Link do convite<input id="f-link" readonly value="${E(l)}"></label><div class="pe"><button type="button" class="b" data-a="copiaLink">Copiar link</button><a class="o" style="display:flex;align-items:center;padding:8px 16px;border-radius:12px;color:inherit;font-weight:600;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Entra aqui para planejar nosso casamento comigo: '+l)}">Mandar no WhatsApp</a></div>`)}catch{fecha();toast('Não consegui criar o convite. Confira a internet.')}},
- copiaLink(){$('f-link').select();navigator.clipboard?.writeText($('f-link').value).then(()=>toast('Link copiado.'),()=>toast('Selecionei o link. Copie por aí.'))},
+ sinc(){const c=db.nuvem&&db.codigo,z=c&&location.href.split('#')[0]+'#codigo-'+c;abre({t:'sinc'},c?cab('Código do casamento')+`<p>Mande só para seu par. Quem tem este código vê e edita tudo.</p><label>Código<input id="f-link" readonly value="${bonito(c)}" style="font-weight:700"></label><p class="al">Guardem este código. Se os dois celulares perderem, não dá para recuperar os dados.</p><div class="pe"><button type="button" class="b" data-a="copiaLink">Copiar código</button><a class="o" style="display:flex;align-items:center;padding:8px 16px;border-radius:12px;color:inherit;font-weight:600;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Entra aqui para planejar nosso casamento comigo: '+z+'\n\nCódigo do casamento: '+bonito(c))}">Mandar no WhatsApp</a></div>`
+  :cab('Sincronizar os dois celulares')+`<fieldset><legend>Primeiro celular</legend><p>Cria o código do casamento e leva junto o que já está preenchido aqui.</p><button type="button" class="b" data-a="criaCod">Criar código</button></fieldset><fieldset><legend>Segundo celular</legend><label>Código que você recebeu<input id="f-cod" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></label><p class="mut">Você passa a ver os dados do seu par. O que estiver só neste aparelho não é misturado.</p><button type="button" class="b" data-a="usaCod">Conectar</button></fieldset>`)},
+ async criaCod(){await liga2(async n=>n.cria(db.dados()))},
+ async usaCod(){const c=limpaCod($('f-cod').value);if(!c)return toast('Esse código não está completo. Ele tem 20 letras e números.');await liga2(async n=>{if(await n.existe(c))return c;throw{texto:'Não achei esse casamento. Confira o código.'}})},
+ desliga:()=>abre({t:'desliga'},cab('Desconectar este celular?')+`<p>Os dados sincronizados continuam no banco, mas para voltar a vê-los vai precisar do código <b>${bonito(db.codigo)}</b>.</p><div class="pe"><button type="button" class="b" data-a="desliga2">Desconectar</button></div>`),
+ async desliga2(){localStorage.removeItem('codigo');await db.sai().catch(()=>{});location.reload()},
+ copiaLink(){$('f-link').select();navigator.clipboard?.writeText($('f-link').value).then(()=>toast('Código copiado.'),()=>toast('Selecionei o código. Copie por aí.'))},
  menu:()=>abre({t:'menu'},cab('Menu')+`<nav class="menu">${menu(rota())}<button type="button" data-a="ajustes">${ico('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')}Ajustes</button></nav>`),escolhe:()=>$('arq').click(),
  baixa(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([copia()],{type:'application/json'}));a.href=u;a.download=`casamento-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  ajustes,fecha,novoF:e=>abreItem('fornecedores','',e.cat),novoL:e=>abreItem('lua','',e.cat),item:e=>abreItem(e.area,e.id),
@@ -397,9 +405,10 @@ async function liga(est){if(est?.v)volta=est;
  const fora=!window.claude;
  if(fora){const poe=src=>new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=ok;document.head.append(s)});
   await poe('local.js');await poe('firebase-config.js');db=window.bancoLocal||null;
-  if(window.firebaseConfig)try{const n=await import('./nuvem.js');db=await n.entra({view:$('view'),local:window.bancoLocal,falhou:t=>toast('Uma mudança não foi salva. '+t)})||db}
+  codigoLink=limpaCod((location.hash.match(/^#codigo-(.+)$/)||[])[1]);if(codigoLink)history.replaceState(null,'','#inicio');
+  if(window.firebaseConfig&&codigo())try{db=(await import('./nuvem.js')).banco(codigo(),e=>toast(e?.code==='permission-denied'?'Uma mudança não foi salva: o banco recusou.':'Uma mudança não foi salva. Confira os dados.'))}
    catch(e){console.error(e);db=null;erroFatal='Não consegui falar com o banco de dados. Confiram a internet e recarreguem a página.';return desenha()}
-  if(db?.nuvem)db.verMembros(desenha);if(location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+  if(location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{})}
  else db=await(window.claude.use?.('db')??null);
  if(!db){erroFatal=fora?'Este navegador não deixou guardar os dados. Saiam da janela anônima ou tentem outro navegador.':'Não consegui abrir os dados. Entrem com a conta do Claude e recarreguem a página.';return desenha()}
  const tm=setTimeout(()=>{lento=true;desenha()},10000);
