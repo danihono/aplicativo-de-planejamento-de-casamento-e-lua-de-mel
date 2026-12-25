@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Nosso casamento</title>
+<meta name="claude:search" content="Aplicativo para um casal planejar o casamento e a lua de mel. Mostra barras de quanto já foi pago, parcelas da noiva e do noivo, entradas de fornecedores, custos fixos e móveis, reserva de emergência, planilha da lua de mel, checklist, convidados e cronograma do dia. Visual rosa e azul, com um carro que anda até o altar. Também: wedding planner, orçamento de casamento.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gloock&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1b0b13);--card:light-dark(#fff,#2a131e);--soft:light-dark(#fdf1f5,#351926);
+--ink:light-dark(#3a0d26,#fdeaf1);--mut:light-dark(#7a5568,#d0a9ba);--line:light-dark(#f0d9e2,#51293a);
+--rosa:light-dark(#fbc9d8,#5a1a38);--mar:light-dark(#bfe4f2,#123f55);--track:light-dark(#fff,#1b0b13);
+--n:light-dark(#d92b6a,#e8487f);--m:light-dark(#2f55c9,#4a78e6);
+--sol:#ffc93c;--alerta:light-dark(#a33a00,#ffb27d);--alertabg:light-dark(#ffeeda,#4a2712);
+--btn:light-dark(#3a0d26,#fdeaf1);--btnt:light-dark(#fff,#3a0d26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(25px,3.2vw,32px)}h3{font-size:18px;font-weight:700;line-height:1.25}
+small,.mut{color:var(--mut);font-size:14px}
+b.v,.num{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:12px;padding:8px 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.b{background:var(--btn);color:var(--btnt)}.s{background:var(--soft)}.o{border:1.5px solid var(--line)}
+button:hover{filter:brightness(1.06)}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--n);margin:10px;flex:none}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--n)}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header .w{display:flex;align-items:center;gap:20px;padding-block:12px}
+header strong{font:400 24px/1.1 Gloock,Georgia,serif;overflow-wrap:anywhere}
+nav.top{display:flex;gap:4px;margin-left:auto}
+nav a{color:inherit;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--rosa)}
+.sub{display:flex;gap:6px;overflow-x:auto;padding-block:18px 2px}.sub a{flex:none;border:1.5px solid var(--line)}
+.sub a[aria-current]{background:var(--btn);color:var(--btnt);border-color:transparent}
+#aviso{background:var(--alertabg);color:var(--alerta);font-weight:600}#aviso .w{padding-block:12px}
+main{padding-bottom:110px}
+section{margin-top:44px}.hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hero{background:var(--rosa);padding-block:34px 36px;overflow:clip}.hero.mar{background:var(--mar)}
+.hero .tp{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:end}
+.pct{margin-top:14px;font:400 clamp(64px,13vw,128px)/.9 Gloock,Georgia,serif}.pct span{font-size:.5em}
+.hero .fr{font-size:18px;font-weight:600;max-width:34ch}
+.cena{position:relative;height:112px;margin-top:6px}
+.cena svg{position:absolute;bottom:-3px;height:100%;overflow:visible}
+.cena .vai{width:112px;height:70px;transition:left .9s cubic-bezier(.3,.8,.3,1)}
+.cena .fim{right:0;width:104px}
+.cena .longe{left:0;width:100%;opacity:.55}
+.bar{display:flex;gap:2px;height:14px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.bar i{display:block;border-radius:0 4px 4px 0;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.bar .n,.dot.n{background:var(--n)}.bar .m,.dot.m{background:var(--m)}.bar .e{background:var(--ink)}.bar .f{background:light-dark(#b98aa0,#8b5a70)}.bar .y{background:var(--sol)}
+.hero .bar{height:42px;border-radius:12px;background:var(--track)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:14px;font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px;flex:none}
+.g2,.g3,.g4{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;text-align:left}
+button.c{font-weight:400;align-items:stretch;justify-content:flex-start;width:100%}button.c:hover{border-color:var(--n);filter:none}
+.big{font-size:clamp(25px,3vw,32px);font-weight:800;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.l{display:flex;gap:12px;justify-content:space-between;align-items:center}.l>:last-child{text-align:right}
+.li>li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1.5px solid var(--line)}.li>li:first-child{border:0}.li .t{flex:1;overflow-wrap:anywhere}.li b.v{white-space:nowrap}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tag.mv{background:var(--sol);color:#3a0d26}.tag.al{background:var(--alertabg);color:var(--alerta)}
+.al{color:var(--alerta)}p.al,div.al{background:var(--alertabg);border-radius:12px;padding:12px 14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.vz{background:var(--soft);border-radius:22px;padding:30px 24px;display:grid;gap:14px;justify-items:start}
+.feito .t{text-decoration:line-through;opacity:.6}
+.mes{display:grid;grid-template-columns:92px 1fr;gap:4px 16px;padding:16px 0;border-top:1.5px solid var(--line)}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;margin-bottom:6px}
+.mb .tr{position:relative;height:18px}.mb .tr i{display:block;height:100%;border-radius:0 4px 4px 0}.mb .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.mb b{font-size:15px;text-align:right;white-space:nowrap}
+.mes details{grid-column:2}.mes summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0;font-weight:600}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:18px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border-bottom:1.5px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--mar);font-size:14px;padding:12px 8px;vertical-align:bottom}
+td input,td select{border-color:transparent;background:transparent;min-height:42px;padding:6px 8px;text-align:right}
+td input:hover,td select:hover{border-color:var(--line)}td select,td .tx,th:nth-child(-n+3){text-align:left}
+.name{position:sticky;left:0;background:var(--card);z-index:1}th.name{background:var(--mar)}
+tfoot td{font-weight:800;border:0;padding:14px 12px;background:var(--soft)}tfoot .name{background:var(--soft)}
+form.q{display:flex;flex-wrap:wrap;gap:10px;align-items:end}form.q label{flex:1 1 150px}form.q .cu{flex:0 1 120px}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}label input,label select,label textarea{font-size:16px;font-weight:400}
+dialog{border:0;padding:0;width:min(720px,100vw);max-width:100vw;max-height:94dvh;border-radius:24px;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#2a0a1bb0}
+dialog form{padding:26px;display:grid;gap:18px}.fg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+fieldset{border:0;margin:0;padding:18px;border-radius:18px;background:var(--soft);display:grid;gap:14px}legend{font-weight:800;float:left;padding:0}legend+*{clear:both}
+.pe{position:sticky;bottom:0;background:var(--card);padding:14px 26px;margin:0 -26px -26px;display:flex;gap:10px;flex-wrap:wrap;border-top:1.5px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:var(--btn);color:var(--btnt);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;z-index:99;width:max-content;max-width:92vw;font-weight:600;border:0;margin:0;inset-block-start:auto;right:auto}
+#toast:not(:popover-open){display:none}#toast button{text-decoration:underline}
+nav.bot{display:none}
+@media(max-width:900px){nav.top a{padding:10px}}
+@media(max-width:760px){nav.top{display:none}header .w>button{margin-left:auto}
+nav.bot{position:fixed;inset:auto 0 0;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
+nav.bot a{flex-direction:column;justify-content:center;gap:2px;font-size:13px;padding:6px 0;white-space:nowrap}nav.bot svg{width:22px;height:22px}
+.mes{grid-template-columns:1fr}.mes details{grid-column:1}.c{padding:20px}.cena .vai{width:92px;height:58px}.cena .fim{width:84px}.name{max-width:42vw}dialog form{padding:20px}.pe{margin:0 -20px -20px;padding:12px 20px}}
+@media(min-width:761px){nav.top svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w"><strong id="nome">Nosso casamento</strong><nav class="top" id="n1" aria-label="Seções"></nav><button class="o" data-a="ajustes">Ajustes</button></div></header>
+<div id="aviso" role="status" hidden><div class="w"></div></div>
+<main id="view"><div class="w"><section><p class="mut">Abrindo o planejamento de vocês…</p></section></div></main>
+<nav class="bot" id="n2" aria-label="Seções"></nav>
+<dialog id="dlg" aria-label="Editar"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+
+<script id="calc">
+// Contas puras, sem tela. Dinheiro sempre em centavos; datas 'AAAA-MM-DD'.
+const Calc={
+ real(s){s=String(s??'').replace(/[^\d,.]/g,'');if(!s)return 0;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  return Math.round((parseFloat(s)||0)*100)},
+ mais(d,m){if(!d)return null;let[y,a,x]=d.split('-').map(Number);a+=m-1;y+=Math.floor(a/12);a=((a%12)+12)%12;
+  const u=new Date(y,a+1,0).getDate();return`${y}-${String(a+1).padStart(2,'0')}-${String(Math.min(x,u)).padStart(2,'0')}`},
+ dias(a,b){const f=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};return f(b)-f(a)},
+ somaDias(d,n){const[y,m,x]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,x+n)).toISOString().slice(0,10)},
+ total(it,conv){return it.tipo==='movel'&&it.modo==='convidado'?(it.valor||0)*(conv||0):it.valor||0},
+ parte(v,pct,p){const n=Math.round(v*(pct??50)/100);return p==='n'?n:v-n},
+ // Parcelas de uma pessoa: o que foi pago fica como está; o que falta é redividido.
+ pessoa(it,p,pagos,conv){
+  const T=Calc.total(it,conv),parte=Calc.parte(T,it.pct,p),ent=Math.min(parte,Calc.parte(Math.min(it.entrada||0,T),it.pct,p));
+  const meus=pagos.filter(x=>x.p===p),pago=meus.reduce((s,x)=>s+(x.valor||0),0),falta=Math.max(0,parte-pago);
+  const n=Math.max(1,(p==='n'?it.parcN:it.parcM)||1),tem=new Set(meus.map(x=>x.k));
+  const dt=k=>k===0?it.entradaData||null:Calc.mais(it.primeiro,k-1);
+  const l=meus.map(x=>({k:x.k,valor:x.valor||0,pago:true,em:x.em,data:dt(x.k)}));
+  const e=tem.has(0)?0:Math.min(ent,falta);if(e)l.push({k:0,valor:e,data:dt(0)});
+  const resto=falta-e;let ks=[];for(let k=1;k<=n;k++)if(!tem.has(k))ks.push(k);
+  if(resto>0){if(!ks.length)ks=[Math.max(n,...tem)+1];
+   const b=Math.floor(resto/ks.length);ks.forEach((k,i)=>{const v=i===ks.length-1?resto-b*(ks.length-1):b;if(v)l.push({k,valor:v,data:dt(k)})})}
+  l.sort((a,b)=>a.k-b.k);l.forEach(x=>x.rot=x.k===0?'Entrada':x.k>n?'Parcela extra':`Parcela ${x.k} de ${n}`);
+  return{parte,ent,pago,falta,sobra:Math.max(0,pago-parte),n,lista:l}},
+ item(it,pagos,conv){const n=Calc.pessoa(it,'n',pagos,conv),m=Calc.pessoa(it,'m',pagos,conv);
+  return{total:n.parte+m.parte,falta:n.falta+m.falta,pago:n.pago+m.pago,sobra:n.sobra+m.sobra,n,m}},
+ soma(rs){const z=p=>rs.reduce((s,r)=>({parte:s.parte+r[p].parte,pago:s.pago+r[p].pago,falta:s.falta+r[p].falta}),{parte:0,pago:0,falta:0});
+  const n=z('n'),m=z('m');return{total:n.parte+m.parte,falta:n.falta+m.falta,pago:n.pago+m.pago,n,m}},
+ pct(t,f){return t>0?f<=0?100:Math.min(99,Math.floor((t-f)*100/t)):0},
+ // Menor número de parcelas que não estoura o limite mensal, já contando os outros compromissos.
+ sugere(resto,primeiro,carga,lim,max=60){if(!resto||!primeiro||!lim)return null;
+  for(let n=1;n<=max;n++){const b=Math.floor(resto/n);let ok=true;
+   for(let i=0;i<n&&ok;i++)ok=(carga[Calc.mais(primeiro,i).slice(0,7)]||0)+(i===n-1?resto-b*(n-1):b)<=lim;if(ok)return n}return 0}
+};
+</script>
+<script>{
+const CATS={fornecedores:['Local','Buffet','Bebidas','Bolo e doces','Foto e vídeo','Decoração e flores','Música e som','Cerimônia e cartório','Assessoria','Vestido e acessórios','Traje do noivo','Cabelo e maquiagem','Alianças','Convites e papelaria','Lembrancinhas','Transporte','Outros'],
+ lua:['Passagens','Hospedagem','Passeios','Alimentação','Transporte local','Seguro viagem','Documentos e taxas','Compras e extras','Outros']};
+const FASES=[['f12','12 meses antes ou mais'],['f9','De 11 a 7 meses antes'],['f6','De 6 a 4 meses antes'],['f3','De 3 a 2 meses antes'],['f1','Último mês'],['f0','Semana do casamento'],['fp','Depois do casamento']];
+const DIA=[[-480,'Café da manhã reforçado e conferir as malas'],[-360,'Começa cabelo e maquiagem'],[-300,'Montagem da decoração no local'],[-180,'Chegada da equipe de foto e vídeo'],[-120,'Noivo e padrinhos se arrumam'],[-75,'Conferir alianças, documentos e votos'],[-45,'Recepção dos convidados'],[0,'Cerimônia'],[50,'Fotos do casal com família e padrinhos'],[90,'Entrada do casal na festa'],[120,'Jantar servido'],[195,'Brinde e corte do bolo'],[215,'Primeira dança e abertura da pista'],[330,'Buquê'],[420,'Encerramento: recolher presentes e pertences']];
+const COLS=['config','fornecedores','lua','pagamentos','reserva','tarefas','convidados','roteiro','cronograma'];
+const ROTAS={'inicio':0,'casamento':1,'mes-a-mes':1,'reserva':1,'lua-de-mel':2,'roteiro':2,'tarefas':3,'convidados':3,'o-dia':4};
+const NAV=[['inicio','Início','<path d="M3 11 12 4l9 7v9H3z"/>'],['casamento','Casamento','<circle cx="9" cy="14" r="6"/><circle cx="15" cy="14" r="6"/><path d="m9 8-2-3h4z"/>'],['lua-de-mel','Lua de mel','<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>'],['tarefas','Organizar','<path d="m4 7 2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8"/>'],['o-dia','O dia','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
+const SUBS={1:[['casamento','Fornecedores'],['mes-a-mes','Mês a mês'],['reserva','Reserva de emergência']],2:[['lua-de-mel','Planilha'],['roteiro','Roteiro']],3:[['tarefas','Tarefas'],['convidados','Convidados']]};
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const D={},pronto={};COLS.forEach(c=>D[c]=new Map());
+let db=null,filtro='todos',dlg=null,erroFatal='',lento=false,volta=null;
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join('');
+const hoje=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nf=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const R=c=>nf.format((+c||0)/100).replace(/,00$/,''),Rin=c=>c?((+c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
+const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d||''),dt=d=>okD(d)?d.split('-').reverse().join('/'):'sem data',dc=d=>okD(d)?d.slice(8)+'/'+d.slice(5,7):'sem data';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mm=m=>`${MES[+m.slice(5)-1]} ${m.slice(0,4)}`;
+const cfg=()=>D.config.get('geral')||{},nome=p=>cfg()[p==='n'?'noiva':'noivo']||(p==='n'?'Noiva':'Noivo');
+const quem=r=>r==='n'||r==='m'?nome(r):'Os dois';
+const lista=c=>[...D[c]].map(([id,d])=>({...d,id}));
+
+/* ---------- dados derivados ---------- */
+function convs(){const g=lista('convidados'),q=f=>g.filter(f).reduce((s,x)=>s+(+x.qtd||1),0);return{sim:q(x=>x.st==='sim'),pend:q(x=>x.st!=='sim'&&x.st!=='nao'),nao:q(x=>x.st==='nao')}}
+function nConv(){const c=cfg(),g=convs();return c.convBase==='lista'?g.sim+g.pend:c.convBase==='sim'?g.sim:+c.conv||0}
+function pagosDe(id){return lista('pagamentos').filter(x=>x.item===id)}
+function itens(area){const cv=nConv(),pg=new Map();for(const x of D.pagamentos.values()){if(!pg.has(x.item))pg.set(x.item,[]);pg.get(x.item).push(x)}
+ return lista(area).map(it=>{const p=pg.get(it.id)||[];return{...it,area,ativo:it.sit!=='orcando'||p.length>0,r:Calc.item(it,p,cv)}}).sort((a,b)=>(a.criado||0)-(b.criado||0))}
+const ativos=a=>itens(a).filter(x=>x.ativo);
+function parcelas(areas,fora){return areas.flatMap(a=>ativos(a).filter(i=>i.id!==fora).flatMap(i=>['n','m'].flatMap(p=>i.r[p].lista.map(x=>({...x,p,item:i})))))}
+function carga(p,fora){const o={};for(const x of parcelas(['fornecedores','lua'],fora))if(x.p===p&&x.data){const m=x.data.slice(0,7);o[m]=(o[m]||0)+x.valor}return o}
+
+/* ---------- gravação ---------- */
+const fila={};
+function grava(c,id,patch,inteiro){
+ if(!db||!pronto[c]){toast(db?'Ainda sincronizando. Tente de novo em instantes.':'Sem conexão com os dados: nada foi salvo.');return Promise.resolve(false)}
+ const k=c+'/'+id,ref=db.doc(k);
+ const faz=()=>patch===null?ref.delete():!inteiro&&D[c].has(id)?ref.update(patch):ref.set(patch);
+ const p=(fila[k]||Promise.resolve()).then(faz).catch(e=>e?.code==='unavailable'?new Promise(r=>setTimeout(r,600+Math.random()*600)).then(faz):Promise.reject(e)).then(()=>true,e=>{
+  toast(e?.code==='quota_exceeded'?'O espaço de dados acabou: isso não foi salvo.':e?.code==='invalid_argument'?'Não salvou. Se o seu acesso for só de leitura, peça para virar Editor.':'Não salvou. Confira a internet e tente de novo.');desenha();return false});
+ return fila[k]=p}
+const novo=(c,d)=>grava(c,uid(),{...d,criado:Date.now()},true);
+async function apaga(c,id,txt){const v=D[c].get(id);if(!v)return;const pg=c==='fornecedores'||c==='lua'?pagosDe(id):[];
+ const r=await Promise.all([grava(c,id,null),...pg.map(x=>grava('pagamentos',x.id,null))]);
+ if(r.every(Boolean))toast(txt||'Apagado.',()=>{grava(c,id,{...v},true);pg.forEach(({id:k,...x})=>grava('pagamentos',k,x,true))})}
+function paga(area,item,p,k,valor){const id=`${item}_${p}_${k}`;grava('pagamentos',id,{area,item,p,k,valor,em:hoje()},true).then(ok=>ok&&toast(`${nome(p)} pagou ${R(valor)}.`,()=>grava('pagamentos',id,null)))}
+let tT;function toast(t,desfaz){const e=$('toast');e.replaceChildren(document.createTextNode(t));if(desfaz){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{desfaz();e.hidePopover()};e.append(b)}else e.append(document.createTextNode('\u2003'));
+ if(e.matches(':popover-open'))e.hidePopover();e.showPopover();clearTimeout(tT);tT=setTimeout(()=>e.matches(':popover-open')&&e.hidePopover(),desfaz?8000:5000)}
+
+/* ---------- atualiza a tela sem mexer no campo em uso ---------- */
+function morfa(a,b){
+ for(const t of [...a.attributes])if(!b.hasAttribute(t.name)&&t.name!=='open')a.removeAttribute(t.name);
+ for(const t of b.attributes)if(a.getAttribute(t.name)!==t.value)a.setAttribute(t.name,t.value);
+ const kids=[...b.childNodes],ch=new Map();for(const x of a.childNodes)if(x.dataset?.k)ch.set(x.dataset.k,x);
+ kids.forEach((n,i)=>{let o=a.childNodes[i];const k=n.dataset?.k;if(k&&ch.has(k)){if(ch.get(k)!==o)a.insertBefore(ch.get(k),o||null);o=ch.get(k)}
+  if(!o)a.append(n);else if(o.nodeName!==n.nodeName||(o.dataset?.k||'')!==(k||''))k||o.dataset?.k?a.insertBefore(n,o):o.replaceWith(n);
+  else if(o.nodeType===3){if(o.data!==n.data)o.data=n.data}else morfa(o,n)});
+ while(a.childNodes.length>kids.length)a.lastChild.remove();
+ if(a!==document.activeElement){if(a.nodeName==='SELECT'){const s=[...a.options].findIndex(o=>o.hasAttribute('selected'));a.selectedIndex=s<0?0:s}
+  else if(a.type==='checkbox')a.checked=a.hasAttribute('checked');else if(a.nodeName==='INPUT'&&!a.id.startsWith('q-'))a.value=a.getAttribute('value')||''}}
+
+/* ---------- peças ---------- */
+const opt=(l,v)=>l.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${E(a)}"${a===v?' selected':''}>${E(b)}</option>`}).join('');
+const dot=p=>`<i class="dot ${p}"></i>`;
+const eff=(s,p)=>s[p].parte-s[p].falta;
+const barra=s=>`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Calc.pct(s.total,s.falta)}" aria-label="Pago">${['n','m'].map(p=>s.total&&eff(s,p)>0?`<i class="${p}" style="width:${eff(s,p)*100/s.total}%"></i>`:'').join('')}</div>`;
+const CARRO=`<svg class="vai" viewBox="0 0 112 70" aria-hidden="true"><g fill="none" stroke="#8a6474" stroke-width="1.5"><path d="M18 50 7 60M18 50 2 54"/></g><rect x="2" y="57" width="7" height="10" rx="2" fill="#ffc93c"/><rect x="-6" y="50" width="7" height="10" rx="2" fill="#fff" stroke="#8a6474"/><path d="M16 56V38q0-6 8-7l12-3 11-16q3-4 9-4h16q6 0 9 5l9 15 10 3q8 2 8 11v14z" fill="#fff"/><path d="M16 46h92v10H16z" fill="#f1dbe4"/><path d="m42 28 9-13q2-3 6-3h7v16zM69 12h5q4 0 6 4l7 12H69z" fill="#7fb6cf"/><circle cx="57" cy="22" r="5" fill="#6b3a2a"/><path d="M52 21q0-8 6-7 5 1 4 6z" fill="#fff"/><circle cx="76" cy="22" r="5" fill="#c98b66"/><path d="M71 20q1-6 6-5 5 1 4 6-4-3-10-1z" fill="#3a1a10"/><path d="M20 38h86" stroke="#d92b6a" stroke-width="2"/><path d="m90 34 6-5v10zm12 0-6-5v10z" fill="#d92b6a"/><circle cx="103" cy="43" r="3.5" fill="#ffc93c"/><g fill="#3a0d26"><circle cx="35" cy="57" r="11"/><circle cx="89" cy="57" r="11"/></g><g fill="#fff"><circle cx="35" cy="57" r="5"/><circle cx="89" cy="57" r="5"/></g></svg>`;
+const ALTAR=`<svg class="fim" viewBox="0 0 104 112" preserveAspectRatio="xMaxYMax" aria-hidden="true"><path d="M14 110V52a38 38 0 0 1 76 0v58" fill="none" stroke="#fff" stroke-width="7"/><path d="M4 106h96v6H4z" fill="#fff"/>${[[14,92,7],[12,78,8],[16,64,9],[14,49,10],[22,34,11],[35,21,12],[52,15,13],[69,21,12],[82,34,11],[90,49,10],[88,64,8],[91,78,7]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${['#d92b6a','#ffc93c','#f0719c'][i%3]}"/><circle cx="${x}" cy="${y}" r="${r*.35}" fill="#fff"/><path d="M${x+r} ${y}q8 2 9 10-9-1-9-10z" fill="#3f7a4a"/>`).join('')}</svg>`;
+const MORROS=`<svg class="longe" viewBox="0 0 1200 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 112V74Q150 20 330 66T700 50t320 22 180-26v66z" fill="light-dark(#f39ab5,#7a2850)"/><path d="M0 112V94q220-42 460-8t400-6 340 0v32z" fill="light-dark(#ea7da0,#8f3260)"/></svg>`;
+const AVIAO=`<svg class="vai" viewBox="0 0 112 70" style="bottom:26px" aria-hidden="true"><path d="M8 14h12l16 20H18z" fill="#d92b6a"/><path d="M14 32h70q22 2 24 12-4 9-24 9H32Q18 51 14 32z" fill="#fff"/><path d="M22 45h85q-5 8-23 8H32q-6-1-10-8z" fill="#d6e6ee"/><path d="M90 36q9 2 12 6H88z" fill="#2f6f8f"/><g fill="#2f6f8f"><circle cx="40" cy="40" r="3"/><circle cx="51" cy="40" r="3"/><circle cx="62" cy="40" r="3"/><circle cx="73" cy="40" r="3"/></g><path d="M50 46h22L46 69H34z" fill="#2f55c9"/></svg>`;
+const ILHA=`<svg class="fim" viewBox="0 0 104 112" preserveAspectRatio="xMaxYMax" aria-hidden="true"><circle cx="78" cy="26" r="16" fill="#ffc93c"/><path d="M0 112q8-26 52-26t52 26z" fill="#ffe3a3"/><path d="M52 112q50 0 52 0-6-22-40-26 6 14-12 26z" fill="#f0c56a"/><path d="M42 92q0-36 10-52l6 3q-9 20-8 49z" fill="#8a5a3a"/><g fill="#2f8a57"><path d="M55 42Q34 22 14 38q22-4 41 4zM55 42Q50 18 26 14q18 8 29 28zM55 42q4-24 28-24-20 6-28 24zM55 42q22-14 38 4-18-6-38-4z"/></g><path d="M66 90h26" stroke="#d92b6a" stroke-width="5"/><path d="M79 90V64" stroke="#fff" stroke-width="3"/><path d="M62 70a17 14 0 0 1 34 0z" fill="#d92b6a"/></svg>`;
+const ONDAS=`<svg class="longe" viewBox="0 0 1200 112" preserveAspectRatio="none" aria-hidden="true"><path d="M0 112V88q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v24z" fill="light-dark(#5db4d3,#1f6b8c)"/></svg>`;
+function heroi(tipo,s,frase){const v=Calc.pct(s.total,s.falta),L=tipo==='lua';
+ return`<div class="hero${L?' mar':''}" data-k="h-${tipo}"><div class="w"><div class="tp"><div><h1 style="font-size:clamp(27px,3.6vw,38px)">${L?'Lua de mel':'Casamento'} ${v===100?'totalmente ':''}${L?'paga':'pago'}${v===100?'':' até agora'}</h1><div class="pct num">${v}<span>%</span></div></div><p class="fr">${frase}</p></div>
+ <div class="cena">${L?ONDAS+ILHA+AVIAO:MORROS+ALTAR+CARRO}</div>${barra(s)}
+ <div class="leg num">${['n','m'].map(p=>`<span>${dot(p)}${E(nome(p))} pagou ${R(s[p].pago)}</span>`).join('')}<span>Total ${R(s.total)}</span><span>Falta ${R(s.falta)}</span></div></div></div>`.replace('class="vai"',`class="vai" data-v="${v}"`).replace(/(<svg class="vai"[^>]*?)(?: style="([^"]*)")?( aria-hidden)/,(_,a,st,z)=>`${a} style="${st?st+';':''}left:calc(${v/100}*(100% - ${v>85?'150px':'112px'}))"${z}`)}
+const fig=(t,v,x='')=>`<div class="c"><span class="mut">${t}</span><span class="big">${v}</span>${x?`<small>${x}</small>`:''}</div>`;
+const linhaP=x=>{const at=!x.pago&&x.data&&x.data<hoje();return`<li data-k="${x.item.id}${x.p}${x.k}">${dot(x.p)}<div class="t"><b>${E(x.item.nome)}</b><br><small>${E(nome(x.p))}, ${x.rot.toLowerCase()} · ${dt(x.data)}${at?' <span class="al"><b>atrasada</b></span>':''}</small></div><b class="v">${R(x.valor)}</b>${x.pago?'<span class="tag">pago</span>':`<button class="s" data-a="paga" data-area="${x.item.area}" data-id="${E(x.item.id)}" data-p="${x.p}" data-n="${x.k}">Pagar</button>`}</li>`};
+const prazo=t=>okD(t.prazo)?t.prazo:okD(cfg().data)&&Number.isFinite(t.dias)?Calc.somaDias(cfg().data,-t.dias):null;
+const linhaT=t=>{const d=prazo(t);return`<li data-k="${t.id}" class="${t.feito?'feito':''}"><input type="checkbox" id="t-${t.id}" data-c="tarefas" data-id="${t.id}" data-f="feito"${t.feito?' checked':''}><label class="t" for="t-${t.id}" style="font-size:16px;font-weight:500;gap:0"><span>${E(t.t)}</span><small>${E(quem(t.resp))}${d?` · até ${dt(d)}${!t.feito&&d<hoje()?' <span class="al"><b>passou do prazo</b></span>':''}`:''}</small></label><button class="s" data-a="tarefa" data-id="${t.id}">Editar</button></li>`};
+
+/* ---------- telas ---------- */
+const V={
+inicio(){const c=cfg(),F=ativos('fornecedores'),L=ativos('lua'),sf=Calc.soma(F.map(x=>x.r)),sl=Calc.soma(L.map(x=>x.r)),h=hoje();
+ const falta=okD(c.data)?Calc.dias(h,c.data):null;
+ const fr=falta===null?'Coloquem a data do casamento em Ajustes para começar a contagem.':falta>0?`Faltam ${falta} ${falta===1?'dia':'dias'} para ${dt(c.data)}${c.local?', em '+E(c.local):''}.`:falta===0?'É hoje! Felicidades para vocês.':`Casados há ${-falta} ${falta===-1?'dia':'dias'}.`;
+ const fl=okD(c.luaIda)?Calc.dias(h,c.luaIda):null,frl=(c.luaDest?E(c.luaDest):'Destino a definir')+(fl===null?'':fl>0?`, embarque em ${fl} ${fl===1?'dia':'dias'}`:'')+'.';
+ const ab=parcelas(['fornecedores','lua']).filter(x=>!x.pago),mes=h.slice(0,7);
+ const prox=ab.filter(x=>x.data).sort((a,b)=>a.data<b.data?-1:1).slice(0,6),tar=lista('tarefas').filter(t=>!t.feito).sort((a,b)=>(prazo(a)||'9')<(prazo(b)||'9')?-1:(prazo(a)||'9')>(prazo(b)||'9')?1:(b.dias||0)-(a.dias||0)).slice(0,6);
+ const passos=[[!okD(c.data),'Definir data, nomes e orçamento','ajustes'],[!c.limN&&!c.limM,'Dizer quanto cada um consegue pagar por mês','ajustes'],[!F.length,'Cadastrar o primeiro fornecedor','novoF'],[!L.length,'Adicionar o primeiro custo da lua de mel','novoL']].filter(x=>x[0]);
+ return heroi('cas',sf,fr)+heroi('lua',sl,frl)+`<div class="w">
+ ${passos.length?`<section data-k="passos"><div class="hd"><h2>Para começar</h2></div><div class="g4">${passos.map(p=>`<button class="c" data-a="${p[2]}" data-k="${p[1]}"><h3>${p[1]}</h3><span class="mut">Preencher agora</span></button>`).join('')}</div></section>`:''}
+ <section data-k="cada"><div class="hd"><h2>Quanto falta para cada um</h2></div><div class="g2">${['n','m'].map(p=>{const pp=sf[p].falta+sl[p].falta,at=ab.filter(x=>x.p===p&&x.data&&x.data<=mes+'-31').reduce((s,x)=>s+x.valor,0),lim=p==='n'?c.limN:c.limM,ct=carga(p)[mes]||0;
+ return`<div class="c"><h3>${dot(p)}${E(nome(p))}</h3><span class="big">${R(pp)}</span><div class="l"><span class="mut">Casamento</span><b class="v">${R(sf[p].falta)}</b></div><div class="l"><span class="mut">Lua de mel</span><b class="v">${R(sl[p].falta)}</b></div><div class="l"><span class="mut">A pagar até o fim deste mês</span><b class="v">${R(at)}</b></div>${lim&&ct>lim?`<p class="al">Este mês passa ${R(ct-lim)} do limite de ${R(lim)}.</p>`:''}</div>`}).join('')}</div></section>
+ <section data-k="px"><div class="g2"><div class="c"><h2>Próximos pagamentos</h2>${prox.length?`<ul class="li">${prox.map(linhaP).join('')}</ul>`:'<p class="mut">Nenhuma parcela com data marcada em aberto.</p>'}</div><div class="c"><h2>Próximas tarefas</h2>${tar.length?`<ul class="li">${tar.map(linhaT).join('')}</ul>`:'<p class="mut">Nenhuma tarefa pendente.</p>'}</div></div></section></div>`},
+casamento(){const c=cfg(),T=itens('fornecedores'),A=T.filter(x=>x.ativo),s=Calc.soma(A.map(x=>x.r)),cv=nConv();
+ const st=t=>A.filter(x=>(x.tipo==='movel')===(t==='movel')).reduce((q,x)=>q+x.r.total,0),fx=st('fixo'),mv=st('movel');
+ const ent=A.reduce((q,x)=>q+x.r.n.ent+x.r.m.ent,0),entAb=A.reduce((q,x)=>q+['n','m'].reduce((z,p)=>z+(x.r[p].lista.find(l=>l.k===0&&!l.pago)?.valor||0),0),0);
+ const vis=T.filter(x=>filtro==='todos'||(filtro==='orcando'?!x.ativo:x.ativo&&(x.tipo==='movel')===(filtro==='movel'))),ord=x=>{const i=CATS.fornecedores.indexOf(x.cat);return i<0?99:i};vis.sort((a,b)=>ord(a)-ord(b));
+ const sem=CATS.fornecedores.filter(k=>k!=='Outros'&&!T.some(x=>x.cat===k));
+ return heroi('cas',s,c.orc?(s.total>c.orc?`Fechado passou ${R(s.total-c.orc)} do orçamento de ${R(c.orc)}.`:`Ainda cabem ${R(c.orc-s.total)} no orçamento de ${R(c.orc)}.`):'Definam o orçamento em Ajustes para comparar com o que já foi fechado.')+`<div class="w">
+ <section><div class="g4">${fig('Custos fixos',R(fx),'Não mudam com o número de convidados')}${fig('Custos móveis',R(mv),`Podem variar. Cálculo atual: ${cv} convidados`)}${fig('Entradas pedidas',R(ent),entAb?`Ainda falta pagar ${R(entAb)}`:ent?'Todas pagas':'Nenhuma cadastrada')}</div>
+ ${fx+mv?`<div style="margin-top:20px"><div class="bar" style="height:22px" aria-hidden="true"><i class="f" style="width:${fx*100/(fx+mv)}%"></i><i class="y" style="width:${mv*100/(fx+mv)}%"></i></div><div class="leg"><span><i class="dot" style="background:light-dark(#b98aa0,#8b5a70)"></i>Fixos ${Math.round(fx*100/(fx+mv))}%</span><span><i class="dot" style="background:var(--sol)"></i>Móveis ${100-Math.round(fx*100/(fx+mv))}%</span></div></div>`:''}</section>
+ <section><div class="hd"><h2>Fornecedores</h2><button class="b" data-a="novoF">Adicionar fornecedor</button></div>
+ ${T.length?`<div class="chips" style="margin-bottom:18px">${[['todos','Todos'],['fixo','Fixos'],['movel','Móveis'],['orcando','Em orçamento']].map(([k,t])=>`<button class="${filtro===k?'b':'o'}" data-a="filtro" data-id="${k}" aria-pressed="${filtro===k}">${t}</button>`).join('')}</div>`:''}
+ <div class="g3">${vis.map(x=>{const pr=['n','m'].flatMap(p=>x.r[p].lista).filter(l=>!l.pago&&l.data).sort((a,b)=>a.data<b.data?-1:1)[0];
+ return`<button class="c" data-a="item" data-area="fornecedores" data-id="${x.id}" data-k="${x.id}"><span class="l"><small>${E(x.cat)}</small><span class="tag ${x.tipo==='movel'?'mv':''}">${x.tipo==='movel'?'móvel':'fixo'}</span></span><h3>${E(x.nome)}</h3><span class="l"><span class="big">${R(x.r.total)}</span><b>${x.ativo?Calc.pct(x.r.total,x.r.falta)+'% pago':'em orçamento'}</b></span>${barra(x.r)}
+ ${['n','m'].map(p=>x.r[p].parte?`<span class="l"><span>${dot(p)}${E(nome(p))}, ${p==='n'?x.pct??50:100-(x.pct??50)}%</span><b class="v">${R(x.r[p].parte)} em ${x.r[p].ent?'entrada + ':''}${x.r[p].n}x</b></span>`:'').join('')}<small>${!x.ativo?'Não entra nas somas até vocês fecharem':x.r.falta?pr?`Próximo vencimento: ${dt(pr.data)}`:'Falta colocar as datas de pagamento':x.r.total?'Tudo pago':'Falta colocar o valor'}</small>${x.r.sobra?`<span class="tag al">Pago ${R(x.r.sobra)} a mais que a parte combinada</span>`:''}</button>`}).join('')}</div>
+ ${T.length&&!vis.length?'<p class="mut">Nenhum fornecedor neste filtro.</p>':''}
+ ${sem.length?`<div class="vz" style="margin-top:20px"><h3>Ainda sem fornecedor</h3><div class="chips">${sem.map(k=>`<button class="o" style="background:var(--card)" data-a="novoF" data-cat="${E(k)}">+ ${E(k)}</button>`).join('')}</div></div>`:''}</section></div>`},
+'mes-a-mes'(){return`<div class="w"><section><div class="hd"><h2>Quanto cada um paga por mês</h2><button class="o" data-a="ajustes">Mudar limites</button></div><p class="mut" style="margin-bottom:12px">Casamento e lua de mel somados. O risco escuro marca o limite mensal de cada um.</p>${meses(['fornecedores','lua'],true)}</section></div>`},
+reserva(){const c=cfg(),s=Calc.soma(ativos('fornecedores').map(x=>x.r)),pc=c.resPct??10,base=s.total||c.orc||0,meta=Math.round(base*pc/100),L=lista('reserva').sort((a,b)=>(b.data||'')<(a.data||'')?-1:1);
+ const sm=p=>L.filter(x=>x.p===p).reduce((q,x)=>q+(x.uso?-1:1)*(x.valor||0),0),n=sm('n'),m=sm('m'),g=n+m,f=Math.max(0,meta-g),v=Calc.pct(meta,f);
+ const ms=okD(c.data)&&c.data>hoje()?Math.max(1,Math.floor(Calc.dias(hoje(),c.data)/30.44)):0,W=Math.max(meta,g)||1;
+ return`<div class="hero" style="background:light-dark(#ffe08a,#5c4300)"><div class="w"><div class="tp"><div><h1 style="font-size:clamp(27px,3.6vw,38px)">Reserva de emergência guardada</h1><div class="pct num">${v}<span>%</span></div></div><p class="fr">${meta?f?`Faltam ${R(f)} para a meta de ${R(meta)}${ms?`. Dá ${R(Math.ceil(f/ms))} por mês até o casamento, somando os dois`:''}.`:`Meta de ${R(meta)} completa.`:'A meta aparece quando houver orçamento ou fornecedor com valor.'}</p></div>
+ <div class="bar" style="margin-top:22px">${n>0?`<i class="n" style="width:${n*100/W}%"></i>`:''}${m>0?`<i class="m" style="width:${m*100/W}%"></i>`:''}</div><div class="leg num"><span>${dot('n')}${E(nome('n'))} guardou ${R(n)}</span><span>${dot('m')}${E(nome('m'))} guardou ${R(m)}</span></div></div></div>
+ <div class="w"><section><div class="g2"><div class="c"><h2>Meta</h2><p>${pc}% de ${R(base)} ${s.total?'já fechados com fornecedores':'do orçamento'}. Serve para hora extra, convidado a mais, conserto ou troca de última hora. Esse dinheiro não conta como casamento pago.</p><label>Porcentagem do custo do casamento<select id="resPct" data-c="config" data-id="geral" data-f="resPct" data-num="1">${[5,10,15,20,25,30].map(x=>`<option value="${x}"${x===pc?' selected':''}>${x}%</option>`).join('')}</select></label></div>
+ <div class="c"><h2>Movimentar</h2><form class="q" data-q="reserva"><label>Quem<select id="q-rp">${opt([['n',nome('n')],['m',nome('m')]])}</select></label><label>O quê<select id="q-ru">${opt([['0','Guardar'],['1','Usar da reserva']])}</select></label><label>Valor<input id="q-rv" inputmode="decimal" placeholder="0,00"></label><label>Motivo (opcional)<input id="q-rt"></label><button class="b">Registrar</button></form></div></div></section>
+ <section><div class="hd"><h2>Histórico</h2></div>${L.length?`<ul class="li">${L.map(x=>`<li data-k="${x.id}">${dot(x.p==='m'?'m':'n')}<div class="t"><b>${E(nome(x.p))} ${x.uso?'usou':'guardou'}</b><br><small>${dt(x.data)}${x.t?' · '+E(x.t):''}</small></div><b class="v">${x.uso?'- ':''}${R(x.valor)}</b><button class="s" data-a="del" data-c="reserva" data-id="${x.id}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Nada guardado ainda.</p>'}</section></div>`},
+'lua-de-mel'(){const c=cfg(),A=itens('lua'),s=Calc.soma(A.map(x=>x.r)),I=(x,f,v,at)=>`<input id="l-${x.id}-${f}" data-c="lua" data-id="${x.id}" data-f="${f}" value="${E(v)}" ${at}>`,st=t=>A.filter(x=>(x.tipo==='movel')===t).reduce((q,x)=>q+x.r.total,0);
+ return heroi('lua',s,`${c.luaDest?E(c.luaDest)+'. ':''}${c.luaOrc?s.total>c.luaOrc?`Passou ${R(s.total-c.luaOrc)} do orçamento de ${R(c.luaOrc)}.`:`Ainda cabem ${R(c.luaOrc-s.total)} no orçamento de ${R(c.luaOrc)}.`:'Destino, datas e orçamento da viagem ficam em Ajustes.'}`)+`<div class="w"><section><div class="hd"><h2>Planilha da viagem</h2><button class="b" data-a="novoL">Adicionar linha</button></div>
+ ${A.length?`<p class="mut" style="margin-bottom:10px">Toque em qualquer campo para editar. Em “Parcelas” vocês marcam o que foi pago.</p><div class="scroll" tabindex="0" aria-label="Planilha da lua de mel"><table><thead><tr><th class="name">Item</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Entrada</th><th>Data da entrada</th><th>1ª parcela em</th><th>% ${E(nome('n'))}</th><th>Vezes ${E(nome('n'))}</th><th>Parte ${E(nome('n'))}</th><th>% ${E(nome('m'))}</th><th>Vezes ${E(nome('m'))}</th><th>Parte ${E(nome('m'))}</th><th>Pago</th><th>Falta</th><th></th></tr></thead><tbody>${A.map(x=>`<tr data-k="${x.id}"><td class="name">${I(x,'nome',x.nome,'class="tx" style="min-width:140px" aria-label="Item"')}</td><td><select id="l-${x.id}-cat" aria-label="Categoria" data-c="lua" data-id="${x.id}" data-f="cat" style="min-width:150px">${opt(CATS.lua,x.cat)}</select></td><td><select id="l-${x.id}-tipo" aria-label="Tipo" data-c="lua" data-id="${x.id}" data-f="tipo" style="min-width:100px">${opt([['fixo','Fixo'],['movel','Móvel']],x.tipo)}</select></td><td>${I(x,'valor',Rin(x.valor),'data-din="1" inputmode="decimal" placeholder="0,00" style="min-width:112px" aria-label="Valor"')}</td><td>${I(x,'entrada',Rin(x.entrada),'data-din="1" inputmode="decimal" placeholder="0,00" style="min-width:112px" aria-label="Entrada"')}</td><td>${I(x,'entradaData',x.entradaData||'','type="date" aria-label="Data da entrada"')}</td><td>${I(x,'primeiro',x.primeiro||'','type="date" aria-label="Data da primeira parcela"')}</td>${['n','m'].map(p=>`<td>${I(x,p==='n'?'pct':'pctM',p==='n'?x.pct??50:100-(x.pct??50),`type="number" min="0" max="100" style="min-width:74px" aria-label="Porcentagem ${E(nome(p))}"`)}</td><td>${I(x,p==='n'?'parcN':'parcM',(p==='n'?x.parcN:x.parcM)||1,`type="number" min="1" max="60" style="min-width:68px" aria-label="Vezes ${E(nome(p))}"`)}</td><td>${R(x.r[p].parte)}</td>`).join('')}<td>${R(x.r.pago)}</td><td><b>${R(x.r.falta)}</b></td><td><button class="s" data-a="item" data-area="lua" data-id="${x.id}">Parcelas</button></td></tr>`).join('')}</tbody><tfoot><tr><td class="name" style="text-align:left">Total</td><td></td><td></td><td>${R(s.total)}</td><td>${R(A.reduce((q,x)=>q+x.r.n.ent+x.r.m.ent,0))}</td><td></td><td></td><td></td><td></td><td>${R(s.n.parte)}</td><td></td><td></td><td>${R(s.m.parte)}</td><td>${R(s.pago)}</td><td>${R(s.falta)}</td><td></td></tr></tfoot></table></div>`:`<div class="vz"><h3>Comecem pelos custos da viagem</h3><div class="chips">${CATS.lua.map(k=>`<button class="o" style="background:var(--card)" data-a="novoL" data-cat="${E(k)}">+ ${E(k)}</button>`).join('')}</div></div>`}</section>
+ <section><div class="g4">${fig('Custos fixos',R(st(false)))}${fig('Custos móveis',R(st(true)))}${['n','m'].map(p=>`<div class="c"><span class="mut">${dot(p)}${E(nome(p))} ainda paga</span><span class="big">${R(s[p].falta)}</span><small>de ${R(s[p].parte)}</small></div>`).join('')}</div></section>
+ <section><div class="hd"><h2>Pagamentos da viagem por mês</h2></div>${meses(['lua'],false)}</section></div>`},
+roteiro(){const c=cfg(),L=lista('roteiro').sort((a,b)=>(a.hora||'99')<(b.hora||'99')?-1:1),dd=[];if(okD(c.luaIda)&&okD(c.luaVolta)){const n=Math.min(60,Calc.dias(c.luaIda,c.luaVolta));for(let i=0;i<=n;i++)dd.push(Calc.somaDias(c.luaIda,i))}
+ const ext=[...new Set(L.map(x=>x.dia))].filter(d=>okD(d)&&!dd.includes(d)),tds=[...dd,...ext].sort();
+ return`<div class="w"><section><div class="hd"><h2>Roteiro${c.luaDest?' em '+E(c.luaDest):' da viagem'}</h2><button class="o" data-a="ajustes">Destino e datas</button></div>${tds.length?`<form class="q c" style="flex-direction:row" data-q="roteiro"><label>Dia<select id="q-od">${tds.map((d,i)=>`<option value="${d}">${dt(d)}</option>`).join('')}</select></label><label class="cu">Horário<input type="time" id="q-oh"></label><label style="flex-basis:240px">Programa<input id="q-ot" required></label><button class="b">Adicionar</button></form><div class="g3" style="margin-top:20px">${tds.map((d,i)=>`<div class="c" data-k="${d}"><h3>${dd.includes(d)?`Dia ${dd.indexOf(d)+1}, `:''}${dt(d)}</h3>${L.some(x=>x.dia===d)?`<ul class="li">${L.filter(x=>x.dia===d).map(x=>`<li data-k="${x.id}"><b class="v">${E(x.hora||'livre')}</b><span class="t">${E(x.t)}</span><button class="s" data-a="del" data-c="roteiro" data-id="${x.id}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Dia livre.</p>'}</div>`).join('')}</div>`:'<div class="vz"><h3>Coloquem as datas de ida e volta</h3><p>O app abre um cartão para cada dia da viagem.</p><button class="b" data-a="ajustes">Definir datas</button></div>'}</section></div>`},
+tarefas(){const L=lista('tarefas').sort((a,b)=>(b.dias||0)-(a.dias||0)||(a.criado||0)-(b.criado||0)),f=L.filter(x=>x.feito).length,v=L.length?Math.floor(f*100/L.length):0;
+ return`<div class="w"><section><div class="hd"><h2>${f} de ${L.length} tarefas feitas</h2><button class="b" data-a="tarefa">Adicionar tarefa</button></div><div class="bar" style="height:20px"><i class="e" style="width:${v}%"></i></div>${okD(cfg().data)?'':'<p class="mut" style="margin-top:12px">Os prazos aparecem quando vocês definirem a data do casamento em Ajustes.</p>'}</section>
+ <section><div class="g2" style="align-items:start">${FASES.map(([k,t])=>{const q=L.filter(x=>x.fase===k);return q.length?`<div class="c" data-k="${k}"><div class="l"><h3>${t}</h3><small>${q.filter(x=>x.feito).length} de ${q.length}</small></div><ul class="li">${q.map(linhaT).join('')}</ul></div>`:''}).join('')}</div></section></div>`},
+convidados(){const g=convs(),c=cfg(),L=lista('convidados').sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt'));
+ return`<div class="w"><section><div class="hd"><h2>Convidados</h2></div><div class="g4">${fig('Confirmados',g.sim)}${fig('Sem resposta',g.pend)}${fig('Não vão',g.nao)}<div class="c"><label>Contar nos custos por convidado<select id="cb" data-c="config" data-id="geral" data-f="convBase">${opt([['prev',`Previstos (${+c.conv||0})`],['lista',`Lista, menos quem não vai (${g.sim+g.pend})`],['sim',`Só confirmados (${g.sim})`]],c.convBase||'prev')}</select></label><small>Muda os fornecedores com preço por convidado.</small></div></div></section>
+ <section><form class="q c" style="flex-direction:row" data-q="convidados"><label style="flex-basis:220px">Nome ou família<input id="q-gn" required></label><label class="cu">Pessoas<input id="q-gq" type="number" min="1" max="50" value="1"></label><label>Convidado de<select id="q-gl">${opt([['n',nome('n')],['m',nome('m')],['a','Os dois']])}</select></label><button class="b">Adicionar</button></form>
+ ${L.length?`<ul class="li" style="margin-top:16px">${L.map(x=>`<li data-k="${x.id}" style="flex-wrap:wrap"><div class="t" style="flex-basis:150px"><b>${E(x.nome)}</b><br><small>${+x.qtd||1} ${(+x.qtd||1)===1?'pessoa':'pessoas'} · ${E(quem(x.lado))}</small></div><select id="g-${x.id}" aria-label="Resposta de ${E(x.nome)}" style="width:150px" data-c="convidados" data-id="${x.id}" data-f="st">${opt([['pend','Sem resposta'],['sim','Confirmou'],['nao','Não vai']],x.st||'pend')}</select><button class="s" data-a="conv" data-id="${x.id}">Editar</button></li>`).join('')}</ul>`:'<p class="mut" style="margin-top:20px">A lista ainda está vazia.</p>'}</section></div>`},
+'o-dia'(){const c=cfg(),o=h=>(h||'99:99')<'05:00'?'z'+h:h||'99:99',L=lista('cronograma').sort((a,b)=>o(a.hora)<o(b.hora)?-1:1),px=L.find(x=>!x.feito),F=ativos('fornecedores');
+ return`<div class="hero"><div class="w"><h1>${okD(c.data)?dt(c.data):'O dia do casamento'}</h1><p class="fr" style="margin-top:12px">${c.hora?`Cerimônia às ${E(c.hora)}${c.local?', em '+E(c.local):''}. `:''}${px&&L.length?`Próximo: ${E(px.hora||'')} ${E(px.t)}.`:L.length?'Tudo feito. Aproveitem!':''}</p></div></div><div class="w">
+ <section><div class="hd"><h2>Cronograma</h2>${L.length?'<button class="b" data-a="mom">Adicionar momento</button>':''}</div>${L.length?`<ul class="li">${L.map(x=>`<li data-k="${x.id}" class="${x.feito?'feito':''}"${x===px?' style="background:var(--soft);border-radius:14px"':''}><input type="checkbox" id="d-${x.id}" aria-label="Feito: ${E(x.t)}" data-c="cronograma" data-id="${x.id}" data-f="feito"${x.feito?' checked':''}><b class="v" style="font-size:20px">${E(x.hora||'--:--')}</b><div class="t"><b>${E(x.t)}</b><br><small>${E(x.resp||'Sem responsável')}</small></div><button class="s" data-a="mom" data-id="${x.id}">Editar</button></li>`).join('')}</ul>`:`<div class="vz"><h3>Montem o cronograma pelo horário da cerimônia</h3><p>O app sugere ${DIA.length} momentos, do café da manhã ao fim da festa. Depois é só ajustar.</p><div class="chips"><button class="b" data-a="${c.hora?'sugDia':'ajustes'}">${c.hora?`Montar a partir das ${E(c.hora)}`:'Definir horário da cerimônia'}</button><button class="o" data-a="mom">Começar do zero</button></div></div>`}</section>
+ <section><div class="hd"><h2>Contatos dos fornecedores</h2></div>${F.length?`<div class="g3">${F.map(x=>{const t=String(x.tel||'').replace(/[^\d+]/g,'');return`<div class="c" data-k="${x.id}"><small>${E(x.cat)}</small><h3>${E(x.nome)}</h3><span>${E(x.contato||'Sem contato cadastrado')}</span>${t?`<a href="tel:${E(t)}" style="color:inherit;font-weight:700;font-size:20px">${E(x.tel)}</a>`:''}${x.r.falta?`<span class="tag al" style="align-self:start">Falta pagar ${R(x.r.falta)}</span>`:''}</div>`}).join('')}</div>`:'<p class="mut">Os contatos aparecem aqui quando vocês cadastrarem os fornecedores.</p>'}</section></div>`}
+};
+function meses(areas,comLim){const P=parcelas(areas),c=cfg(),lim={n:comLim&&c.limN||0,m:comLim&&c.limM||0},M={};for(const x of P){const k=x.data?x.data.slice(0,7):'z';(M[k]??=[]).push(x)}
+ const ks=Object.keys(M).sort();if(!ks.length)return'<div class="vz"><h3>Nenhuma parcela ainda</h3><p>As parcelas aparecem aqui quando houver custos com valor cadastrado.</p></div>';
+ const sm=(k,p)=>M[k].filter(x=>x.p===p).reduce((s,x)=>s+x.valor,0),mx=Math.max(lim.n,lim.m,...ks.flatMap(k=>[sm(k,'n'),sm(k,'m')]),1);
+ return`<div class="leg">${['n','m'].map(p=>`<span>${dot(p)}${E(nome(p))}${lim[p]?`, limite de ${R(lim[p])}`:''}</span>`).join('')}</div>`+ks.map(k=>`<div class="mes" data-k="${k}"><h3>${k==='z'?'Sem data':mm(k)}</h3><div>${['n','m'].map(p=>{const v=sm(k,p);return`<div class="mb"><div class="tr" title="${E(nome(p))}: ${R(v)}"><i class="dot ${p}" style="width:${v*100/mx}%;margin:0"></i>${lim[p]&&k!=='z'?`<u style="left:calc(${lim[p]*100/mx}% - 2px)"></u>`:''}</div><b class="v">${R(v)}</b></div>${lim[p]&&k!=='z'&&v>lim[p]?`<p class="al" style="margin-bottom:8px">${E(nome(p))} passa ${R(v-lim[p])} do limite neste mês.</p>`:''}`}).join('')}</div><details><summary>Ver ${M[k].length} ${M[k].length===1?'pagamento':'pagamentos'}${M[k].every(x=>x.pago)?', tudo pago':''}</summary><ul class="li">${M[k].sort((a,b)=>(a.data||'')<(b.data||'')?-1:1).map(linhaP).join('')}</ul></details></div>`).join('')}
+
+/* ---------- desenho ---------- */
+let rotaAtual='',agenda;
+const rota=()=>{const h=location.hash.slice(1);return h in ROTAS?h:'inicio'};
+function desenha(){clearTimeout(agenda);agenda=setTimeout(()=>{
+ const r=rota(),s=ROTAS[r],c=cfg();$('nome').textContent=c.noiva&&c.noivo?`${c.noiva} & ${c.noivo}`:'Nosso casamento';
+ const nv=NAV.map(([h,t,i],k)=>`<a href="#${h}"${k===s?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${i}</svg>${t}</a>`).join('');
+ for(const n of['n1','n2'])if($(n).dataset.r!==r){$(n).innerHTML=nv;$(n).dataset.r=r}
+ const av=erroFatal||(lento?'Os dados estão demorando para chegar. O que aparece pode estar desatualizado.':'');$('aviso').hidden=!av;$('aviso').firstElementChild.textContent=av;
+ const tudo=COLS.every(k=>pronto[k]);if(!tudo&&!COLS.some(k=>D[k].size)){if(erroFatal)$('view').innerHTML='';return}
+ const t=document.createElement('main');t.id='view';t.innerHTML=(SUBS[s]?`<div class="w"><nav class="sub" aria-label="Partes desta seção" style="margin-bottom:${r==='casamento'||r==='lua-de-mel'||r==='reserva'?18:0}px">${SUBS[s].map(([h,n])=>`<a href="#${h}"${h===r?' aria-current="page"':''}>${n}</a>`).join('')}</nav></div>`:'')+V[r]();
+ if(r!==rotaAtual){$('view').replaceChildren(...t.childNodes);if(rotaAtual)scrollTo(0,0);rotaAtual=r}else morfa($('view'),t);
+ if(dlg?.t==='item'&&$('dlg').open)pintaItem();
+ if(volta&&tudo){const v=volta;volta=null;restaura(v)}
+},0)}
+addEventListener('hashchange',desenha);
+
+/* ---------- janelas ---------- */
+const cab=t=>`<div class="l"><h2>${t}</h2><button type="button" class="s" data-a="fecha">Fechar</button></div>`;
+const pe=(apagar)=>`<div class="pe"><button class="b">Salvar</button>${apagar?'<button type="button" class="o" data-a="delDlg">Apagar</button>':''}</div>`;
+const F=(r,f,v,at='')=>`<label>${r}<input id="f-${f}" name="${f}" value="${E(v??'')}" ${at}></label>`,din='data-din="1" inputmode="decimal" placeholder="0,00"';
+const S=(r,f,o,v)=>`<label>${r}<select id="f-${f}" name="${f}">${opt(o,v)}</select></label>`;
+function abre(d,html){dlg=d;$('dlg').innerHTML=`<form novalidate>${html}</form>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function ajustes(){const c=cfg();abre({t:'ajustes'},cab('Ajustes')+`<fieldset><legend>O casal</legend><div class="fg">${F('Nome da noiva','noiva',c.noiva)}${F('Nome do noivo','noivo',c.noivo)}</div></fieldset>
+<fieldset><legend>O casamento</legend><div class="fg">${F('Data','data',c.data,'type="date"')}${F('Horário da cerimônia','hora',c.hora,'type="time"')}${F('Local','local',c.local)}${F('Convidados previstos','conv',c.conv,'type="number" min="0"')}${F('Orçamento total','orc',Rin(c.orc),din)}</div></fieldset>
+<fieldset><legend>Quanto cada um consegue pagar por mês</legend><div class="fg">${F(E(nome('n')),'limN',Rin(c.limN),din)}${F(E(nome('m')),'limM',Rin(c.limM),din)}</div><small>Vale para casamento e lua de mel juntos. O app avisa quando um mês passa disso e sugere em quantas vezes pagar.</small></fieldset>
+<fieldset><legend>A lua de mel</legend><div class="fg">${F('Destino','luaDest',c.luaDest)}${F('Orçamento da viagem','luaOrc',Rin(c.luaOrc),din)}${F('Ida','luaIda',c.luaIda,'type="date"')}${F('Volta','luaVolta',c.luaVolta,'type="date"')}</div></fieldset>`+pe())}
+function abreItem(area,id,cat){const x=id&&D[area].get(id)||{pct:50,parcN:1,parcM:1,tipo:'fixo',modo:'total',cat:cat||CATS[area][0],nome:area==='lua'&&cat||'',sit:'fechado'},L=area==='lua';if(id&&!D[area].has(id))return;
+ abre({t:'item',area,id:id||''},cab(id?E(x.nome):L?'Novo custo da viagem':'Novo fornecedor')+`<div class="fg">${F(L?'Item':'Fornecedor','nome',x.nome,'required')}${S('Categoria','cat',CATS[area],x.cat)}${L?'':S('Situação','sit',[['fechado','Fechado'],['orcando','Em orçamento']],x.sit)}</div>
+<fieldset><legend>Custo</legend><div class="fg">${S('Tipo de custo','tipo',[['fixo','Fixo'],['movel','Móvel, pode variar']],x.tipo)}${L?'':S('O valor é','modo',[['total','O total'],['convidado','Por convidado']],x.modo)}${F('Valor','valor',Rin(x.valor),din)}${F('Entrada pedida','entrada',Rin(x.entrada),din)}${F('Data da entrada','entradaData',x.entradaData,'type="date"')}${F('Data da 1ª parcela','primeiro',x.primeiro,'type="date"')}</div></fieldset>
+<fieldset><legend>Quem paga quanto</legend><label id="rp"><span></span><input type="range" id="f-pct" name="pct" min="0" max="100" step="5" value="${x.pct??50}"></label><div class="chips">${[[100,'Só '+E(nome('n'))],[50,'Meio a meio'],[0,'Só '+E(nome('m'))]].map(([v,t])=>`<button type="button" class="o" style="background:var(--card)" data-a="pct" data-id="${v}">${t}</button>`).join('')}</div><div class="fg">${F(`Vezes de ${E(nome('n'))}`,'parcN',x.parcN||1,'type="number" min="1" max="60"')}${F(`Vezes de ${E(nome('m'))}`,'parcM',x.parcM||1,'type="number" min="1" max="60"')}</div><div id="prev" style="display:grid;gap:10px"></div></fieldset>
+<div id="parc"></div>${L?'':`<div class="fg">${F('Pessoa de contato','contato',x.contato)}${F('Telefone','tel',x.tel,'type="tel"')}</div>`}<label>Observações<textarea id="f-obs" name="obs" rows="2">${E(x.obs)}</textarea></label>`+pe(id));pintaItem()}
+function le(){const o={};for(const e of $('dlg').querySelectorAll('[name]')){let v=e.value.trim();if(e.dataset.din)v=Calc.real(v);else if(e.type==='number'||e.type==='range'){v=v===''?0:Math.max(+e.min||0,Math.min(+e.max||1e6,Math.round(+v)||0))}o[e.name]=v}return o}
+function pintaItem(){const x=le(),pg=dlg.id?pagosDe(dlg.id):[],r=Calc.item(x,pg,nConv()),c=cfg(),q=$('prev');
+ $('rp').firstElementChild.textContent=`${nome('n')} ${x.pct}% · ${nome('m')} ${100-x.pct}%`;
+ if($('f-modo'))$('f-modo').disabled=x.tipo!=='movel';
+ let h=x.tipo==='movel'&&x.modo==='convidado'?`<p>${R(x.valor)} × ${nConv()} convidados = <b>${R(r.total)}</b></p>`:'';
+ if(x.entrada>r.total)h+='<p class="al">A entrada está maior que o valor total.</p>';
+ for(const p of['n','m']){const z=r[p];if(!z.parte)continue;const ab=z.lista.filter(l=>!l.pago&&l.k>0),e=z.lista.find(l=>l.k===0&&!l.pago),u=ab.at(-1);
+  h+=`<div class="l"><span>${dot(p)}<b>${E(nome(p))}</b></span><span class="num">${e?`Entrada de ${R(e.valor)}`:''}${e&&ab.length?' + ':''}${ab.length?`${ab.length}x de ${R(ab[0].valor)}`:''}${!z.falta?'Tudo pago':''}</span></div>`;
+  if(u?.data&&okD(c.data)&&u.data>c.data)h+=`<p class="al">A última parcela (${dt(u.data)}) fica depois do casamento.</p>`;
+  const lim=p==='n'?c.limN:c.limM;if(lim&&x.primeiro&&!pg.length&&x.sit!=='orcando'){const g=carga(p,dlg.id);if(e?.data){const m=e.data.slice(0,7);g[m]=(g[m]||0)+e.valor}
+   const n=Calc.sugere(z.parte-z.ent,x.primeiro,g,lim),at=z.n;if(n===0)h+=`<p class="al">Nem em 60 vezes cabe no limite de ${R(lim)} por mês de ${E(nome(p))}.</p>`;else if(n&&n!==at)h+=`<div class="l"><small>Para caber em ${R(lim)} por mês, dá em ${n}x.</small><button type="button" class="b" data-a="usa" data-p="${p}" data-id="${n}">Usar ${n}x</button></div>`}}
+ q.innerHTML=h||'<small>Coloquem o valor para ver as parcelas de cada um.</small>';
+ // As parcelas mostram o que está salvo, para ninguém pagar um valor que ainda é rascunho.
+ const sv=dlg.id&&D[dlg.area].get(dlg.id);if(!sv)return;const rs=Calc.item(sv,pg,nConv()),t=document.createElement('div');t.id='parc';
+ const mud=Object.keys(x).some(k=>['tipo','modo','valor','entrada','entradaData','primeiro','pct','parcN','parcM'].includes(k)&&String(x[k]||0)!==String((k==='pct'?sv.pct??50:sv[k]||(k.startsWith('parc')?1:0))||0));
+ t.innerHTML=`<h3 style="margin-bottom:8px">Parcelas: ${Calc.pct(rs.total,rs.falta)}% pago</h3>${barra(rs)}${mud?'<p class="al" style="margin-top:12px">Salvem as mudanças para atualizar as parcelas.</p>':''}<ul class="li" style="margin-top:8px">${['n','m'].flatMap(p=>rs[p].lista.map(l=>`<li data-k="${p}${l.k}">${dot(p)}<div class="t"><b>${l.rot}</b><br><small>${E(nome(p))} · ${l.pago?'pago em '+dt(l.em):dt(l.data)}</small></div>${l.pago?`<input id="v-${p}${l.k}" style="width:112px;text-align:right" inputmode="decimal" aria-label="Valor pago" data-c="pagamentos" data-id="${E(dlg.id)}_${p}_${l.k}" data-f="valor" data-din="1" value="${Rin(l.valor)}"><button type="button" class="o" data-a="despaga" data-id="${E(dlg.id)}_${p}_${l.k}">Desfazer</button>`:`<b class="v">${R(l.valor)}</b><button type="button" class="b" ${mud?'disabled':''} data-a="paga" data-area="${dlg.area}" data-id="${E(dlg.id)}" data-p="${p}" data-n="${l.k}">Pagar</button>`}</li>`)).join('')}</ul>`;
+ morfa($('parc'),t)}
+const simples={
+ tarefa(id){const x=D.tarefas.get(id)||{fase:'f6',resp:'a',dias:150};abre({t:'tarefas',id:id||''},cab(id?'Editar tarefa':'Nova tarefa')+F('Tarefa','t',x.t,'required')+`<div class="fg">${S('Fase','fase',FASES,x.fase)}${S('Responsável','resp',[['a','Os dois'],['n',nome('n')],['m',nome('m')]],x.resp)}${F('Prazo (opcional)','prazo',x.prazo,'type="date"')}</div>`+pe(id))},
+ conv(id){const x=D.convidados.get(id);if(!x)return;abre({t:'convidados',id},cab('Editar convidado')+F('Nome ou família','nome',x.nome,'required')+`<div class="fg">${F('Pessoas','qtd',x.qtd||1,'type="number" min="1" max="50"')}${S('Convidado de','lado',[['n',nome('n')],['m',nome('m')],['a','Os dois']],x.lado)}${F('Mesa','mesa',x.mesa)}${F('Telefone','tel',x.tel,'type="tel"')}</div>`+F('Observações (restrição alimentar, criança…)','obs',x.obs)+pe(id))},
+ mom(id){const x=D.cronograma.get(id)||{};abre({t:'cronograma',id:id||''},cab(id?'Editar momento':'Novo momento')+F('O que acontece','t',x.t,'required')+`<div class="fg">${F('Horário','hora',x.hora,'type="time"')}${F('Responsável','resp',x.resp)}</div><small>Horários antes das 5h contam como fim da festa.</small>`+pe(id))}};
+function fecha(){dlg=null;$('dlg').close()}
+$('dlg').addEventListener('close',()=>{dlg=null});
+$('dlg').addEventListener('input',e=>{if(dlg?.t==='item'&&e.target.name)pintaItem()});
+$('dlg').addEventListener('submit',async e=>{e.preventDefault();const d=dlg,o=le();if(!d)return;
+ for(const k of['nome','t'])if(k in o&&!o[k]&&$('f-'+k).required){$('f-'+k).focus();toast('Falta preencher o nome.');return}
+ if(d.t==='item'&&!o.modo)o.modo='total';if(d.t==='item'&&o.tipo!=='movel')o.modo='total';
+ if(d.t==='item'&&o.entrada>Calc.total(o,nConv())&&!(o.modo==='convidado'&&!nConv())){toast('A entrada não pode ser maior que o valor.');$('f-entrada').focus();return}
+ if(d.t==='ajustes'&&o.luaIda&&o.luaVolta&&o.luaVolta<o.luaIda){toast('A volta da viagem está antes da ida.');return}
+ if(d.t==='tarefas'&&o.fase!==D.tarefas.get(d.id)?.fase)o.dias={f12:365,f9:270,f6:150,f3:75,f1:20,f0:4,fp:-15}[o.fase];
+ const c=d.t==='ajustes'?'config':d.t==='item'?d.area:d.t,id=d.t==='ajustes'?'geral':d.id,b=$('dlg').querySelector('.pe .b'),ant=id&&D[c].get(id);b.disabled=true;
+ let ok=true;if(ant){const p={};for(const k in o)if((ant[k]??'')!==o[k])p[k]=o[k];if(Object.keys(p).length)ok=await grava(c,id,p)}else ok=id?await grava(c,id,o,true):await novo(c,o);
+ b.disabled=false;if(ok){fecha();toast('Salvo.')}});
+
+/* ---------- ações ---------- */
+const A={ajustes,fecha,novoF:e=>abreItem('fornecedores','',e.cat),novoL:e=>abreItem('lua','',e.cat),item:e=>abreItem(e.area,e.id),
+ filtro:e=>{filtro=e.id;desenha()},del:e=>apaga(e.c,e.id),tarefa:e=>simples.tarefa(e.id),conv:e=>simples.conv(e.id),mom:e=>simples.mom(e.id),
+ delDlg(){const d=dlg;fecha();apaga(d.t==='item'?d.area:d.t,d.id,'Apagado.')},
+ pct:e=>{$('f-pct').value=e.id;pintaItem()},usa:e=>{$(e.p==='n'?'f-parcN':'f-parcM').value=e.id;pintaItem()},
+ paga(e){const it=D[e.area].get(e.id);if(!it)return;const l=Calc.pessoa(it,e.p,pagosDe(e.id),nConv()).lista.find(x=>x.k===+e.n&&!x.pago);if(l)paga(e.area,e.id,e.p,l.k,l.valor)},
+ despaga(e){const v=D.pagamentos.get(e.id);if(v)grava('pagamentos',e.id,null).then(ok=>ok&&toast('Pagamento desfeito.',()=>grava('pagamentos',e.id,{...v},true)))},
+ async sugDia(){if(D.cronograma.size||!pronto.cronograma)return;const[h,m]=cfg().hora.split(':').map(Number);
+  for(const[i,[d,t]]of DIA.entries()){const x=Math.max(300,h*60+m+d)%1440;if(!await grava('cronograma','sug'+String(i).padStart(2,'0'),{t,hora:`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`,resp:'',feito:false,criado:i},true))break}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.({...b.dataset})});
+document.addEventListener('change',e=>{const t=e.target,{c,id,f,din:dn,num}=t.dataset;if(!c||!f)return;let v=t.type==='checkbox'?t.checked:t.value.trim(),k=f;
+ if(dn){v=Calc.real(v);t.value=Rin(v)}else if(t.type==='number'||num){v=Math.round(+v)||0;if(t.type==='number'){v=Math.max(+t.min,Math.min(+t.max,v));t.value=v}if(f==='pctM'){v=100-v;k='pct'}}
+ if(c==='lua'&&f==='nome'&&!v){desenha();toast('O item precisa de um nome.');t.value=D.lua.get(id)?.nome||'';return}
+ if(c==='lua'&&f==='entrada'){const x=D.lua.get(id);if(x&&v>(x.valor||0)){v=x.valor||0;t.value=Rin(v);toast('A entrada não pode ser maior que o valor.')}}
+ grava(c,id,{[k]:v})});
+document.addEventListener('submit',async e=>{const q=e.target.dataset.q;if(!q)return;e.preventDefault();const g=i=>$('q-'+i).value.trim();let ok,limpa;
+ if(q==='reserva'){const v=Calc.real(g('rv'));if(!v){$('q-rv').focus();return toast('Coloque o valor.')}ok=await novo('reserva',{p:g('rp'),uso:g('ru')==='1',valor:v,t:g('rt'),data:hoje()});limpa=['rv','rt']}
+ if(q==='convidados'){if(!g('gn'))return;ok=await novo('convidados',{nome:g('gn'),qtd:Math.max(1,Math.min(50,+g('gq')||1)),lado:g('gl'),st:'pend'});limpa=['gn']}
+ if(q==='roteiro'){if(!g('ot'))return;ok=await novo('roteiro',{dia:g('od'),hora:g('oh'),t:g('ot')});limpa=['ot','oh']}
+ if(ok){limpa.forEach(i=>{if($('q-'+i))$('q-'+i).value=''});if($('q-gq'))$('q-gq').value=1;$('q-'+limpa[0])?.focus()}});
+
+/* ---------- guarda rascunhos quando a página é atualizada ---------- */
+const foto=()=>({dlg,filtro,v:[...document.querySelectorAll('#dlg [name],[id^="q-"]')].map(x=>[x.id,x.value])});
+function restaura(v){filtro=v.filtro||'todos';const d=v.dlg;if(d){if(d.t==='ajustes')ajustes();else if(d.t==='item')abreItem(d.area,d.id);else simples[{tarefas:'tarefa',convidados:'conv',cronograma:'mom'}[d.t]]?.(d.id)}
+ for(const[i,x]of v.v||[]){const e=$(i);if(e)e.value=x}if(dlg?.t==='item')pintaItem()}
+try{window.claude?.hot?.snapshot?.(foto)}catch{}
+
+/* ---------- conexão ---------- */
+async function liga(est){if(est?.v)volta=est;
+ db=await(window.claude?.use?.('db')??null);
+ if(!db){erroFatal='Não consegui abrir os dados. Entrem com a conta do Claude e recarreguem a página.';return desenha()}
+ const tm=setTimeout(()=>{lento=true;desenha()},10000);
+ for(const c of COLS)db.collection(c).onSnapshot(s=>{D[c]=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)pronto[c]=true;
+  if(COLS.every(k=>pronto[k])){clearTimeout(tm);lento=false}desenha()},()=>{clearTimeout(tm);erroFatal='A conexão com os dados caiu. Recarreguem a página antes de continuar: o que mudar agora não será salvo.';pronto[c]=false;desenha()})}
+desenha();
+const h=window.claude?.hot;if(h?.ready)h.ready(liga);else liga(h?.data);
+}</script></body></html>
